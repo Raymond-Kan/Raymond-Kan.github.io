@@ -1,0 +1,1443 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Quadratic–Linear Form Explorer</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<script>
+window.MathJax = { tex: { inlineMath: [['\\(', '\\)']] }, svg: { fontCache: 'global' }, options: { enableMenu: false } };
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js" async></script>
+<style>
+/* Layout: one reading column (max 1080px) with full-width figure cards; controls sit in one row above each figure. */
+:root {
+  --bg: #f6f8fb; --surface: #ffffff; --surface-2: #eef2f7;
+  --fg: #16202c; --fg-2: #5a6878; --line: #dde4ec; --axis: #b9c3cf;
+  --accent: #1f6fd1; --accent-ink: #ffffff; --accent-soft: #e3eefc;
+  --lim-exact: #257de0; --lim-classic: #f47230; --alarm: #dc3c3d; --good: #006c10;
+  --r0: #cce3fd; --r1: #9dc8f7; --r2: #6aabf1; --r3: #338ced; --r4: #2370cd; --r5: #1757ac; --r6: #0e3d7e;
+  --d-neg: #2370cd; --d-mid: #efefef; --d-pos: #dc3c3d;
+  --contour: rgba(22,32,44,0.45);
+  --font-display: "Instrument Sans", "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --radius: 10px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f141a; --surface: #161d25; --surface-2: #1d2630;
+    --fg: #e8edf3; --fg-2: #9aa7b6; --line: #2a3542; --axis: #475566;
+    --accent: #4f9cf0; --accent-ink: #0b1118; --accent-soft: #1b2c42;
+    --lim-exact: #338ced; --lim-classic: #e76624; --alarm: #eb6263; --good: #53c556;
+    --r0: #0e3d7e; --r1: #1757ac; --r2: #2370cd; --r3: #338ced; --r4: #6aabf1; --r5: #9dc8f7; --r6: #cce3fd;
+    --d-neg: #338ced; --d-mid: #383838; --d-pos: #eb6263;
+    --contour: rgba(232,237,243,0.45);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f141a; --surface: #161d25; --surface-2: #1d2630;
+  --fg: #e8edf3; --fg-2: #9aa7b6; --line: #2a3542; --axis: #475566;
+  --accent: #4f9cf0; --accent-ink: #0b1118; --accent-soft: #1b2c42;
+  --lim-exact: #338ced; --lim-classic: #e76624; --alarm: #eb6263; --good: #53c556;
+  --r0: #0e3d7e; --r1: #1757ac; --r2: #2370cd; --r3: #338ced; --r4: #6aabf1; --r5: #9dc8f7; --r6: #cce3fd;
+  --d-neg: #338ced; --d-mid: #383838; --d-pos: #eb6263;
+  --contour: rgba(232,237,243,0.45);
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 15px; line-height: 1.55; }
+.wrap { max-width: 1080px; margin: 0 auto; padding-block: 28px 64px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: flex; flex-direction: column; gap: 40px; }
+h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; margin: 0; letter-spacing: -0.01em; }
+h1 { font-size: clamp(28px, 4.4vw, 40px); line-height: 1.12; font-weight: 700; }
+h2 { font-size: 24px; font-weight: 650; }
+h3 { font-size: 16px; font-weight: 600; }
+p { margin: 0; max-width: 68ch; }
+.muted { color: var(--fg-2); }
+.eyebrow { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+section { display: flex; flex-direction: column; gap: 16px; }
+.lede { font-size: 17px; color: var(--fg); }
+.formulas { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 470px), 1fr)); gap: 12px; }
+.formula mjx-container[display="true"] { margin: 0.4em 0 !important; }
+.formula:last-child { grid-column: 1 / -1; }
+@media (max-width: 560px) { .formula mjx-container { font-size: 88% !important; } }
+.formula { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; display: flex; flex-direction: column; gap: 8px; min-width: 0; overflow-x: auto; }
+.formula .label { font-size: 13px; color: var(--fg-2); }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.controls { display: flex; flex-wrap: wrap; gap: 14px 22px; align-items: flex-end; }
+.ctl { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.ctl label, .ctl .lab { font-size: 12px; color: var(--fg-2); letter-spacing: 0.02em; }
+.ctl output { font-family: var(--font-mono); font-size: 13px; }
+input[type=range] { width: 180px; accent-color: var(--accent); }
+select, textarea, input[type=text], input[type=number] { font: 14px var(--font-mono); color: var(--fg); background: var(--surface); border: 1px solid var(--axis); border-radius: 6px; padding: 6px 8px; }
+input[type=number] { width: 84px; }
+.seg { display: inline-flex; border: 1px solid var(--axis); border-radius: 8px; overflow: hidden; }
+.seg button { font: 500 13px var(--font-body); background: transparent; color: var(--fg); border: 0; padding: 7px 12px; cursor: pointer; }
+.seg button + button { border-left: 1px solid var(--axis); }
+.seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
+button.primary { font: 600 14px var(--font-body); background: var(--accent); color: var(--accent-ink); border: 0; border-radius: 8px; padding: 9px 16px; cursor: pointer; }
+button.ghost { font: 500 14px var(--font-body); background: transparent; color: var(--accent); border: 1px solid var(--axis); border-radius: 8px; padding: 8px 14px; cursor: pointer; }
+button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.plot { position: relative; width: 100%; }
+.plot canvas { display: block; width: 100%; }
+.tip { position: absolute; pointer-events: none; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; font-size: 12.5px; box-shadow: 0 4px 16px rgba(0,0,0,0.12); white-space: nowrap; z-index: 2; }
+.tip b { font-family: var(--font-mono); font-weight: 500; font-size: 13.5px; }
+.tip .k { color: var(--fg-2); }
+.busy { opacity: 0.55; transition: opacity 0.2s; }
+.two { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+@media (max-width: 820px) { .two { grid-template-columns: minmax(0, 1fr); } }
+.facts { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; font-size: 14px; }
+.facts dt { color: var(--fg-2); }
+.facts dd { margin: 0; font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+table.t { border-collapse: collapse; width: 100%; font-size: 14px; }
+table.t th { text-align: left; font-weight: 500; color: var(--fg-2); font-size: 12.5px; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+table.t td { padding: 7px 8px; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+table.t td.num { font-family: var(--font-mono); text-align: right; }
+.tblwrap { overflow-x: auto; }
+.pill { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface-2); }
+.pill.warn { border-color: var(--lim-classic); }
+.pill.ok { border-color: var(--good); }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13px; color: var(--fg-2); align-items: center; }
+.legend .key { display: inline-block; width: 22px; height: 0; border-top: 2px solid; vertical-align: middle; margin-right: 6px; }
+.legend .key.dash { border-top-style: dashed; }
+.legend .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--alarm); margin-right: 6px; vertical-align: middle; }
+.ramp { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--fg-2); }
+.ramp canvas { width: 160px; height: 10px; border-radius: 3px; }
+.readout { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
+.stat { background: var(--surface-2); border-radius: 8px; padding: 10px 12px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.stat .k { font-size: 12px; color: var(--fg-2); }
+.stat .v { font-family: var(--font-mono); font-size: 18px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.stat .s { font-size: 12px; color: var(--fg-2); }
+.matrices { display: flex; flex-wrap: wrap; gap: 18px; }
+.mat { display: flex; flex-direction: column; gap: 6px; min-width: 0; max-width: 100%; }
+.mat .grid { display: grid; gap: 4px; overflow-x: auto; padding-bottom: 2px; }
+.mat input { width: 64px; padding: 5px 6px; text-align: right; font-size: 13px; }
+.mat .lab { font-size: 13px; color: var(--fg-2); }
+.mat textarea { width: 100%; font-size: 12.5px; line-height: 1.45; resize: vertical; overflow: auto; white-space: pre; }
+.note { font-size: 13px; color: var(--fg-2); }
+.err { color: var(--alarm); font-size: 14px; }
+.diag { font-size: 13.5px; display: flex; flex-direction: column; gap: 4px; }
+.diag code, .mono { font-family: var(--font-mono); font-size: 13px; }
+footer { font-size: 13px; color: var(--fg-2); display: flex; flex-direction: column; gap: 8px; border-top: 1px solid var(--line); padding-top: 18px; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+
+</head>
+<body>
+<div class="wrap">
+<header style="display:flex;flex-direction:column;gap:14px">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+    <div class="eyebrow">Interactive companion</div>
+    <div class="seg" id="theme" role="group" aria-label="Colour theme"><button aria-pressed="true" data-t="auto">Auto</button><button aria-pressed="false" data-t="light">Light</button><button aria-pressed="false" data-t="dark">Dark</button></div>
+  </div>
+  <h1>The joint distribution of a quadratic and a linear form in normal random variables</h1>
+  <p class="lede">Let \(x\sim N_n(\mu,\Sigma)\), \(U=x'Ax\) and \(V=a'x\). The joint density and the joint distribution function of \((U,V)\) are each a single real integral, which this page evaluates directly in your browser. Explore the case \(U=S^2\), \(V=\bar X\) for autocorrelated data, see what the joint distribution does for a simultaneous control chart, or enter your own \(A\), \(a\), \(\mu\) and \(\Sigma\).</p>
+  <div class="formulas">
+    <div class="formula"><span class="label">Joint density (Theorem 3.1)</span>
+      \[ f_{U,V}(u,v)=\frac{1}{\pi}\int_0^{\infty}\Re\!\left(e^{-\mathrm{i}su}\,\varphi_U(s)\,h(s)\right)\mathrm{d}s, \]
+      \[ h(s)=\frac{1}{\sqrt{2\pi\alpha_2(s)}}\exp\!\left(-\frac{(v-\alpha_1(s))^2}{2\alpha_2(s)}\right) \]
+    </div>
+    <div class="formula"><span class="label">Joint distribution function (Theorem 3.2)</span>
+      \[ F_{U,V}(u,v)=\frac{F_V(v)}{2}-\frac{1}{2\pi}\int_0^{\infty}\frac{1}{s}\,\Im\,\psi(s)\,\mathrm{d}s, \]
+      \[ \psi(s)=e^{-\mathrm{i}su}\,\varphi_U(s)\,\mathrm{erfc}\!\left(-\frac{v-\alpha_1(s)}{\sqrt{2\alpha_2(s)}}\right) \]
+    </div>
+    <div class="formula"><span class="label">Ingredients, after the reduction to \(\Sigma=I_n\)</span>
+      \[ \alpha_1(s)=a'(I_n-2\mathrm{i}sA)^{-1}\mu, \]
+      \[ \alpha_2(s)=a'(I_n-2\mathrm{i}sA)^{-1}a, \]
+      \[ \varphi_U(s)=|I_n-2\mathrm{i}sA|^{-1/2}\exp\!\left(\tfrac{1}{2}\mu'(I_n-2\mathrm{i}sA)^{-1}\mu-\tfrac{1}{2}\mu'\mu\right) \]
+    </div>
+  </div>
+</header>
+
+<section id="s1">
+  <div class="eyebrow">Example 1</div>
+  <h2>\(\bar X\) and \(S^2\) of an autocorrelated sample</h2>
+  <p class="muted">A sample \(x_1,\dots,x_n\) has unit variance and AR(1) correlations \(\mathrm{corr}(x_i,x_j)=\alpha^{|i-j|}\). Then \(V=\bar X=a'x\) with \(a=\mathbf 1/n\), and \(U=S^2=x'Ax\) with \(A=(I_n-\mathbf 1\mathbf 1'/n)/(n-1)\). With \(\alpha=0\) the two are independent; with \(\alpha\neq0\) they are uncorrelated but dependent. Hover over the map for values; click on it, or type a point, to compute \(f\) and \(F\) there by quadrature.</p>
+  <div class="card">
+    <div class="controls">
+      <div class="ctl"><label for="a1n">Sample size n (3–100)</label><div style="display:flex;gap:8px;align-items:center"><input type="range" id="a1n" min="3" max="100" step="1" value="5"><input type="number" id="a1nI" min="3" max="100" step="1" value="5" style="width:64px" aria-label="Sample size n"></div></div>
+      <div class="ctl"><label for="a1al">AR(1) coefficient α</label><div style="display:flex;gap:8px;align-items:center"><input type="range" id="a1al" min="-0.99" max="0.99" step="0.01" value="0.3"><output id="a1alO">0.30</output></div></div>
+      <div class="ctl"><span class="lab">Show</span><div class="seg" id="a1view" role="group" aria-label="Surface">
+        <button aria-pressed="true" data-v="pdf">Density f</button><button aria-pressed="false" data-v="cdf">Distribution F</button><button aria-pressed="false" data-v="dep">Dependence f − f<sub>U</sub>f<sub>V</sub></button></div></div>
+    </div>
+    <div class="two">
+      <div style="display:flex;flex-direction:column;gap:8px;min-width:0">
+        <div class="plot" id="a1plot"><canvas id="a1cv"></canvas><div class="tip" id="a1tip" hidden></div></div>
+        <div class="ramp" id="a1ramp"></div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:14px;min-width:0">
+        <h3>At a point of your choice</h3>
+        <div class="controls">
+          <div class="ctl"><label for="a1v">v = X̄</label><input type="number" id="a1v" step="any"></div>
+          <div class="ctl"><label for="a1u">u = S²</label><input type="number" id="a1u" step="any" min="0"></div>
+          <button class="primary" id="a1go">Evaluate</button>
+        </div>
+        <div class="readout" id="a1read"></div>
+        <dl class="facts" id="a1facts"></dl>
+        <p class="note" id="a1note"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="s2">
+  <div class="eyebrow">Example 2</div>
+  <h2>A simultaneous \(\bar X\)–\(S^2\) control chart for autocorrelated data</h2>
+  <p class="muted">Samples of size \(n\) are taken independently; the chart signals when \(|\bar X|>x_m\) or <span style="white-space:nowrap">\(S^2>s_m\).</span> The probability of no signal is \(p=F_{U,V}(s_m,x_m)-F_{U,V}(s_m,-x_m)\), and the average run length (ARL) is \(1/(1-p)\): two evaluations of the distribution function. The limits below are chosen for a nominal in-control ARL in four ways; only the joint distribution attains the target.</p>
+  <div class="card">
+    <div class="controls">
+      <div class="ctl"><label for="b_n">Sample size n (3–100)</label><div style="display:flex;gap:8px;align-items:center"><input type="range" id="b_n" min="3" max="100" step="1" value="5"><input type="number" id="b_nI" min="3" max="100" step="1" value="5" style="width:64px" aria-label="Sample size n"></div></div>
+      <div class="ctl"><label for="b_al">AR(1) coefficient α</label><div style="display:flex;gap:8px;align-items:center"><input type="range" id="b_al" min="-0.99" max="0.99" step="0.01" value="0.3"><output id="b_alO">0.30</output></div></div>
+      <div class="ctl"><label for="b_arl">Target in-control ARL</label><select id="b_arl"><option>200</option><option>370</option><option selected>500</option><option>1000</option></select></div>
+      <span class="note" id="b_status"></span>
+    </div>
+    <div class="two">
+      <div style="display:flex;flex-direction:column;gap:8px;min-width:0">
+        <div class="plot" id="b_plot"><canvas id="b_cv"></canvas><div class="tip" id="b_tip" hidden></div></div>
+        <div class="legend"><span><span class="key" style="border-color:var(--lim-exact)"></span>Control limits from the joint distribution</span><span><span class="key dash" style="border-color:var(--lim-classic)"></span>Classical control limits (independent observations)</span></div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:10px;min-width:0">
+        <h3>Actual in-control ARL of four designs</h3>
+        <div class="tblwrap"><table class="t" id="b_tab"></table></div>
+        <p class="note">The in-control joint density of \((\bar X,S^2)\) is shown with the acceptance regions \(|\bar X|\le x_m,\ S^2\le s_m\).</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Out of control: mean patterns for which \(S^2\) is noncentral</h3>
+    <p class="muted">Both charts keep the control limits \((x_m,s_m)\) of the table above. The mean of a sample changes to \(m=\delta\cdot\)(pattern), and the curves give the ARL until the chart signals. Changing \(n\) or \(\alpha\) here also changes them above and recalibrates the limits.</p>
+    <div class="controls">
+      <div class="ctl"><label for="c_n">Sample size n (3–100)</label><div style="display:flex;gap:8px;align-items:center"><input type="range" id="c_n" min="3" max="100" step="1" value="5"><input type="number" id="c_nI" min="3" max="100" step="1" value="5" style="width:64px" aria-label="Sample size n"></div></div>
+      <div class="ctl"><label for="c_al">AR(1) coefficient α</label><div style="display:flex;gap:8px;align-items:center"><input type="range" id="c_al" min="-0.99" max="0.99" step="0.01" value="0.3"><output id="c_alO">0.30</output></div></div>
+      <div class="ctl"><label for="b_pat">Pattern of the mean vector m</label><select id="b_pat">
+        <option value="last">Shift in the last half of the sample</option>
+        <option value="all">Shift of the whole sample</option>
+        <option value="lastone">Shift in the last observation</option>
+        <option value="drift">Linear drift from −δ to δ</option>
+        <option value="outlier">Outlier in the middle observation</option></select></div>
+      <span class="note">Move the vertical line across the plot (hover, drag, or use the arrow keys) to read the ARL at any shift size δ. The δ axis adapts to n, α and the pattern: it ends where the chart with joint-distribution limits signals almost at once (ARL about 1.2).</span>
+    </div>
+    <div class="two">
+      <div style="display:flex;flex-direction:column;gap:8px;min-width:0">
+        <span class="note" id="c_status" aria-live="polite"></span>
+        <div class="plot" id="c_plot"><canvas id="c_cv" tabindex="0" aria-label="ARL as a function of the shift size; use the arrow keys to move the line"></canvas><div class="tip" id="c_tip" hidden></div></div>
+        <div class="legend"><span><span class="key" style="border-color:var(--lim-exact)"></span>Chart with control limits from the joint distribution</span><span><span class="key dash" style="border-color:var(--lim-classic)"></span>Chart with classical control limits</span></div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:12px;min-width:0">
+        <div class="readout" id="c_read"></div>
+        <p class="note" id="c_note"></p>
+      </div>
+    </div>
+  </div>
+
+</section>
+
+<section id="s3">
+  <div class="eyebrow">Calculator</div>
+  <h2>Evaluate \(f_{U,V}(u,v)\) and \(F_{U,V}(u,v)\) for your own \(A\), \(a\), \(\mu\), \(\Sigma\)</h2>
+  <p class="muted">Dimension up to 100 (for n &gt; 10 the matrices are entered as text). \(A\) is symmetrized, and \(\Sigma\) must be positive definite. The computation reduces to \(\Sigma=I_n\) and diagonalizes \(\Sigma^{1/2}A\Sigma^{1/2}\), then applies the quadrature rule of the paper to the two integrals above.</p>
+  <div class="card">
+    <div class="controls">
+      <div class="ctl"><label for="e_pre">Example</label><select id="e_pre">
+        <option value="xs">X̄ and S², n = 5, α = 0.3</option>
+        <option value="xs20">X̄ and S², n = 20, α = 0.5</option>
+        <option value="t3">Indefinite A (n = 3)</option>
+        <option value="corr">Correlated x, n = 3</option>
+        <option value="sing">Singular case: A = a a′</option>
+        <option value="cone">Null cone: a′A⁻¹a = 0</option>
+        <option value="custom">Custom</option></select></div>
+      <div class="ctl"><label for="e_n">Dimension n (1–100)</label><input type="number" id="e_n" min="1" max="100" step="1" value="5" style="width:72px"></div>
+      <div class="ctl"><label for="e_u">u</label><input type="number" id="e_u" step="any" value="1"></div>
+      <div class="ctl"><label for="e_v">v</label><input type="number" id="e_v" step="any" value="1"></div>
+      <button class="primary" id="e_go">Compute</button>
+    </div>
+    <div class="matrices" id="e_mats"></div>
+    <div id="e_err" class="err" hidden></div>
+    <div class="readout" id="e_read"></div>
+    <div class="two">
+      <div style="display:flex;flex-direction:column;gap:8px;min-width:0">
+        <div class="plot" id="e_plot"><canvas id="e_cv"></canvas><div class="tip" id="e_tip" hidden></div></div>
+        <div class="ramp" id="e_ramp"></div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:12px;min-width:0">
+        <h3>Diagnostics</h3>
+        <div class="diag" id="e_diag"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p><strong>How the numbers are computed.</strong> Point values use the quadrature rule of the paper: a phase probe sets the panel length, 16-point Gauss–Legendre panels cover a graded start and the body of the integral, and the oscillatory tail is integrated by octaves with a tail correction. The complex error function is evaluated through the Faddeeva function. The maps evaluate the same integrands on a uniform grid with a fast Fourier transform (a smoothing window is applied), so hover values are close approximations and clicked values are the quadrature results.</p>
+  <p>Based on T. Bodnar, R. Kan and S. Mazur, <em>On the joint distribution of a quadratic and a linear form in normal random variables</em>. Everything runs locally in your browser.</p>
+</footer>
+</div>
+
+<script>
+// ===== Numerical core: joint distribution of U = x'Ax and V = a'x, x ~ N(mu, Sigma) =====
+// Single-integral formulas (12) and (15) of Bodnar, Kan and Mazur, with the
+// deterministic quadrature rule of Remark 3.4 (port of qlquad.m).
+const QL = (() => {
+  const SQRTPI = Math.sqrt(Math.PI), SQRT2PI = Math.sqrt(2 * Math.PI);
+
+  // ---- Faddeeva function w(z), Im z >= 0, Weideman (1994), N = 32 ----
+  const WN = 32, WL = Math.sqrt(WN / Math.SQRT2);
+  const WA = (() => {
+    const M = 2 * WN, M2 = 2 * M;
+    const f = new Float64Array(M2);          // f at k = -M+1..M-1 placed as fftshift order
+    // theta_k = k*pi/M, k = -M+1..M-1 ; f(k) = exp(-t^2)(L^2+t^2), t = L tan(theta/2)
+    const fk = [];
+    fk.push(0);                               // k = -M (theta=-pi) -> 0
+    for (let k = -M + 1; k <= M - 1; k++) {
+      const t = WL * Math.tan(k * Math.PI / M / 2);
+      fk.push(Math.exp(-t * t) * (WL * WL + t * t));
+    }
+    // fftshift: order k = 0..M-1, -M..-1
+    const g = new Float64Array(M2);
+    for (let j = 0; j < M2; j++) {
+      const k = j < M ? j : j - M2;          // k in [-M, M-1]
+      g[j] = fk[k + M];
+    }
+    const a = new Float64Array(WN + 1);
+    for (let n = 0; n <= WN; n++) {          // real part of DFT: sum g_j exp(-2 pi i n j / M2)
+      let s = 0;
+      for (let j = 0; j < M2; j++) s += g[j] * Math.cos(2 * Math.PI * n * j / M2);
+      a[n] = s / M2;
+    }
+    const c = new Float64Array(WN);           // flipud(a(2:N+1)): polyval coefficients, highest first
+    for (let i = 0; i < WN; i++) c[i] = a[WN - i];
+    return c;
+  })();
+  function faddeeva(zr, zi) {                 // w(z) for zi >= 0 ; returns [re, im]
+    // Z = (L + i z)/(L - i z)
+    const nr = WL - zi, ni = zr;              // L + i z
+    const dr = WL + zi, di = -zr;             // L - i z
+    const dd = dr * dr + di * di;
+    const Zr = (nr * dr + ni * di) / dd, Zi = (ni * dr - nr * di) / dd;
+    let pr = 0, pi = 0;
+    for (let k = 0; k < WN; k++) {           // Horner
+      const tr = pr * Zr - pi * Zi + WA[k], ti = pr * Zi + pi * Zr;
+      pr = tr; pi = ti;
+    }
+    // 1/(L - iz)
+    const ir = dr / dd, ii = -di / dd;
+    // 2 p /(L-iz)^2 + (1/sqrt(pi))/(L-iz)
+    const i2r = ir * ir - ii * ii, i2i = 2 * ir * ii;
+    return [2 * (pr * i2r - pi * i2i) + ir / SQRTPI, 2 * (pr * i2i + pi * i2r) + ii / SQRTPI];
+  }
+  // exp(E) * erfc(z), formed with a combined exponent
+  function expErfc(Er, Ei, zr, zi) {
+    // -z^2
+    const mz2r = -(zr * zr - zi * zi), mz2i = -2 * zr * zi;
+    if (zr >= 0) {                           // erfc(z) = exp(-z^2) w(iz), Im(iz) = Re z >= 0
+      const w = faddeeva(-zi, zr);
+      const er = Math.exp(Er + mz2r), ang = Ei + mz2i;
+      const cr = er * Math.cos(ang), ci = er * Math.sin(ang);
+      return [cr * w[0] - ci * w[1], cr * w[1] + ci * w[0]];
+    } else {                                 // erfc(z) = 2 - exp(-z^2) w(-iz)
+      const w = faddeeva(zi, -zr);
+      const er = Math.exp(Er + mz2r), ang = Ei + mz2i;
+      const cr = er * Math.cos(ang), ci = er * Math.sin(ang);
+      const e2 = 2 * Math.exp(Er);
+      return [e2 * Math.cos(Ei) - (cr * w[0] - ci * w[1]), e2 * Math.sin(Ei) - (cr * w[1] + ci * w[0])];
+    }
+  }
+  function erfcReal(x) {                      // accurate real erfc via w
+    if (x >= 0) { const w = faddeeva(0, x); return Math.exp(-x * x) * w[0]; }
+    const w = faddeeva(0, -x); return 2 - Math.exp(-x * x) * w[0];
+  }
+  const normcdf = x => 0.5 * erfcReal(-x / Math.SQRT2);
+  const normpdf = x => Math.exp(-0.5 * x * x) / SQRT2PI;
+  function norminv(p) {                       // Acklam + one Halley step
+    if (p <= 0) return -Infinity; if (p >= 1) return Infinity;
+    const a = [-3.969683028665376e+01, 2.209460984245205e+02, -2.759285104469687e+02, 1.383577518672690e+02, -3.066479806614716e+01, 2.506628277459239e+00];
+    const b = [-5.447609879822406e+01, 1.615858368580409e+02, -1.556989798598866e+02, 6.680131188771972e+01, -1.328068155288572e+01];
+    const c = [-7.784894002430293e-03, -3.223964580411365e-01, -2.400758277161838e+00, -2.549732539343734e+00, 4.374664141464968e+00, 2.938163982698783e+00];
+    const d = [7.784695709041462e-03, 3.224671290700398e-01, 2.445134137142996e+00, 3.754408661907416e+00];
+    let x, q, r;
+    if (p < 0.02425) { q = Math.sqrt(-2 * Math.log(p)); x = (((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5])/((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1); }
+    else if (p <= 1 - 0.02425) { q = p - 0.5; r = q*q; x = (((((a[0]*r+a[1])*r+a[2])*r+a[3])*r+a[4])*r+a[5])*q/(((((b[0]*r+b[1])*r+b[2])*r+b[3])*r+b[4])*r+1); }
+    else { q = Math.sqrt(-2 * Math.log(1 - p)); x = -(((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5])/((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1); }
+    for (let it = 0; it < 2; it++) {         // Halley refinement
+      const e = normcdf(x) - p, u = e * SQRT2PI * Math.exp(x * x / 2);
+      x = x - u / (1 + x * u / 2);
+    }
+    return x;
+  }
+  // regularized lower incomplete gamma P(a,x)
+  function lgamma(x) {
+    const g = 7, c = [0.99999999999980993, 676.5203681218851, -1259.1392167224028, 771.32342877765313, -176.61502916214059, 12.507343278686905, -0.13857109526572012, 9.9843695780195716e-6, 1.5056327351493116e-7];
+    if (x < 0.5) return Math.log(Math.PI / Math.abs(Math.sin(Math.PI * x))) - lgamma(1 - x);
+    x -= 1; let s = c[0]; for (let i = 1; i < g + 2; i++) s += c[i] / (x + i);
+    const t = x + g + 0.5; return 0.5 * Math.log(2 * Math.PI) + (x + 0.5) * Math.log(t) - t + Math.log(s);
+  }
+  function gammaP(a, x) {
+    if (x <= 0) return 0;
+    const lg = lgamma(a);
+    if (x < a + 1) { let ap = a, sum = 1 / a, del = sum; for (let n = 0; n < 1000; n++) { ap++; del *= x / ap; sum += del; if (Math.abs(del) < Math.abs(sum) * 1e-16) break; } return sum * Math.exp(-x + a * Math.log(x) - lg); }
+    let b = x + 1 - a, c = 1e300, d = 1 / b, h = d;
+    for (let i = 1; i < 1000; i++) { const an = -i * (i - a); b += 2; d = an * d + b; if (Math.abs(d) < 1e-300) d = 1e-300; c = b + an / c; if (Math.abs(c) < 1e-300) c = 1e-300; d = 1 / d; const del = d * c; h *= del; if (Math.abs(del - 1) < 1e-16) break; }
+    return 1 - Math.exp(-x + a * Math.log(x) - lg) * h;
+  }
+  function gammaInv(p, a) {                   // P(a, x) = p ; bisection + Newton
+    let lo = 0, hi = Math.max(1, a); while (gammaP(a, hi) < p) hi *= 2;
+    let x = 0.5 * (lo + hi);
+    for (let it = 0; it < 200; it++) {
+      const f = gammaP(a, x) - p; if (f > 0) hi = x; else lo = x;
+      const dens = Math.exp((a - 1) * Math.log(x) - x - lgamma(a));
+      let xn = x - f / dens; if (!(xn > lo && xn < hi)) xn = 0.5 * (lo + hi);
+      if (Math.abs(xn - x) < 1e-14 * Math.max(1, x)) { x = xn; break; } x = xn;
+    }
+    return x;
+  }
+  const chi2inv = (p, nu) => 2 * gammaInv(p, nu / 2);
+
+  // ---- linear algebra ----
+  function eigSym(Ain) {                      // cyclic Jacobi; returns {d, V} (columns)
+    const n = Ain.length, A = Ain.map(r => r.slice()), V = [];
+    for (let i = 0; i < n; i++) { V.push(new Array(n).fill(0)); V[i][i] = 1; }
+    for (let sweep = 0; sweep < 100; sweep++) {
+      let off = 0; for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) off += A[i][j] * A[i][j];
+      let tot = 0; for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) tot += A[i][j] * A[i][j];
+      if (off <= 1e-34 * tot || off === 0) break;
+      for (let p = 0; p < n; p++) for (let q = p + 1; q < n; q++) {
+        if (A[p][q] === 0) continue;
+        const th = (A[q][q] - A[p][p]) / (2 * A[p][q]);
+        const t = Math.sign(th || 1) / (Math.abs(th) + Math.sqrt(th * th + 1));
+        const c = 1 / Math.sqrt(t * t + 1), s = t * c;
+        for (let k = 0; k < n; k++) { const akp = A[k][p], akq = A[k][q]; A[k][p] = c * akp - s * akq; A[k][q] = s * akp + c * akq; }
+        for (let k = 0; k < n; k++) { const apk = A[p][k], aqk = A[q][k]; A[p][k] = c * apk - s * aqk; A[q][k] = s * apk + c * aqk; }
+        for (let k = 0; k < n; k++) { const vkp = V[k][p], vkq = V[k][q]; V[k][p] = c * vkp - s * vkq; V[k][q] = s * vkp + c * vkq; }
+      }
+    }
+    return { d: A.map((r, i) => r[i]), V };
+  }
+  const matmul = (A, B) => A.map(r => B[0].map((_, j) => r.reduce((s, x, k) => s + x * B[k][j], 0)));
+  const matvec = (A, x) => A.map(r => r.reduce((s, y, k) => s + y * x[k], 0));
+  const transpose = A => A[0].map((_, j) => A.map(r => r[j]));
+  function cholesky(S) {
+    const n = S.length, L = S.map(() => new Array(n).fill(0));
+    for (let i = 0; i < n; i++) for (let j = 0; j <= i; j++) {
+      let s = S[i][j]; for (let k = 0; k < j; k++) s -= L[i][k] * L[j][k];
+      if (i === j) { if (!(s > 0)) return null; L[i][i] = Math.sqrt(s); } else L[i][j] = s / L[j][j];
+    }
+    return L;
+  }
+
+  // ---- problem setup ----
+  // z ~ N(nu, Sig); U = z'Az, V = av'z.  Reduced to x ~ N(mu, I), A diagonal.
+  function prepare(A0, av0, nu, Sig) {
+    const n = A0.length;
+    const A = A0.map((r, i) => r.map((x, j) => 0.5 * (x + A0[j][i])));
+    const ch = cholesky(Sig);
+    if (!ch) throw new Error('Sigma is not positive definite.');
+    const es = eigSym(Sig);
+    const Sh = es.V.map((r, i) => r.map((_, j) => 0));
+    const Shi = es.V.map((r, i) => r.map((_, j) => 0));
+    for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
+      let s1 = 0, s2 = 0;
+      for (let k = 0; k < n; k++) { s1 += es.V[i][k] * Math.sqrt(es.d[k]) * es.V[j][k]; s2 += es.V[i][k] / Math.sqrt(es.d[k]) * es.V[j][k]; }
+      Sh[i][j] = s1; Shi[i][j] = s2;
+    }
+    const As = matmul(matmul(Sh, A), Sh), as = matvec(Sh, av0), mus = matvec(Shi, nu);
+    const aa = as.reduce((s, x) => s + x * x, 0);
+    if (!(aa > 0)) throw new Error('The vector a must be nonzero.');
+    let An = 0; for (const r of As) for (const x of r) An += x * x; An = Math.sqrt(An);
+    if (!(An > 0)) throw new Error('The matrix A must be nonzero.');
+    // singular case A = omega a a'
+    const Aa = matvec(As, as); const omega = as.reduce((s, x, i) => s + x * Aa[i], 0) / (aa * aa);
+    let res = 0; for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { const d = As[i][j] - omega * as[i] * as[j]; res += d * d; }
+    const singular = Math.sqrt(res) <= 1e-12 * An;
+    const ea = eigSym(As);
+    const VT = transpose(ea.V);
+    const lam = ea.d.slice(), a = matvec(VT, as), mu = matvec(VT, mus);
+    const sc = Math.max(...lam.map(Math.abs));
+    const tol = 1e-9 * sc;
+    for (let i = 0; i < n; i++) if (Math.abs(lam[i]) <= tol) lam[i] = 0;
+    const m0 = a.reduce((s, x, i) => s + x * mu[i], 0), sv = Math.sqrt(aa);
+    const meanU = lam.reduce((s, l, i) => s + l * (1 + mu[i] * mu[i]), 0);
+    const varU = lam.reduce((s, l, i) => s + 2 * l * l * (1 + 2 * mu[i] * mu[i]), 0);
+    // conditions of Theorem 3.1
+    const r = lam.filter(l => l !== 0).length;
+    const a0sq = a.reduce((s, x, i) => s + (lam[i] === 0 ? x * x : 0), 0);
+    const aAa = a.reduce((s, x, i) => s + (lam[i] !== 0 ? x * x / lam[i] : 0), 0);
+    let absConv;
+    if (a0sq > 1e-20 * aa) absConv = r >= 3;
+    else absConv = Math.abs(aAa) > 1e-10 * Math.abs(aa / sc) && r >= 4;
+    return { n, lam, a, mu, sc, m0, sv, meanU, varU, singular, omega, r, a0sq, aAa, absConv,
+             lamN: lam.map(l => l / sc), asum: { aa }, Sh, Shi, VT };
+  }
+  // same A, a and Sigma with a new mean vector: reuses the eigendecomposition
+  function withMean(P, nu) {
+    const mu = matvec(P.VT, matvec(P.Shi, nu));
+    const m0 = P.a.reduce((s, x, i) => s + x * mu[i], 0);
+    const meanU = P.lam.reduce((s, l, i) => s + l * (1 + mu[i] * mu[i]), 0);
+    const varU = P.lam.reduce((s, l, i) => s + 2 * l * l * (1 + 2 * mu[i] * mu[i]), 0);
+    return Object.assign({}, P, { mu, m0, meanU, varU });
+  }
+
+  // ---- the quadrature rule of Remark 3.4 (port of qlquad.m) ----
+  const XG = [-0.9894009349916499,-0.9445750230732326,-0.8656312023878318,-0.7554044083550030,-0.6178762444026438,-0.4580167776572274,-0.2816035507792589,-0.0950125098376374,0.0950125098376374,0.2816035507792589,0.4580167776572274,0.6178762444026438,0.7554044083550030,0.8656312023878318,0.9445750230732326,0.9894009349916499];
+  const WG = [0.0271524594117542,0.0622535239386475,0.0951585116824926,0.1246289712555341,0.1495959888165767,0.1691565193950026,0.1826034150449236,0.1894506104550686,0.1894506104550686,0.1826034150449236,0.1691565193950026,0.1495959888165767,0.1246289712555341,0.0951585116824926,0.0622535239386475,0.0271524594117542];
+  function qlquad(g, S, part, Sasym) {        // part: 0 = real, 1 = imaginary
+    let nev = 0;
+    const G = s => { nev++; return g(s); };
+    const ok = v => isFinite(v[0]) && isFinite(v[1]) && (v[0] !== 0 || v[1] !== 0);
+    let om = 1;
+    for (const ss of [0.01, 0.1, 1, 10, 100, 1000]) {
+      const hh = 1e-6 * ss, g1 = G(ss), g2 = G(ss + hh);
+      if (ok(g1) && ok(g2)) {
+        const ang = Math.atan2(g2[1] * g1[0] - g2[0] * g1[1], g2[0] * g1[0] + g2[1] * g1[1]);
+        om = Math.max(om, Math.abs(ang) / hh);
+      }
+    }
+    const Lc = Math.max(4 * Math.PI / om, S / 200000);
+    const edges = [0];
+    for (let k = 0; k < 18; k++) { const e = (Lc / 1024) * Math.pow(1.5, k); if (e < S) edges.push(e); }
+    let e = edges[edges.length - 1] + Lc;
+    while (e <= S) { edges.push(e); e += Lc; }
+    if (edges[edges.length - 1] < S) edges.push(S);
+    let body = 0;
+    const panel = (a, b) => {
+      const h = (b - a) / 2, m = (a + b) / 2; let s = 0;
+      for (let k = 0; k < 16; k++) s += WG[k] * G(m + XG[k] * h)[part];
+      return s * h;
+    };
+    const panelC = (a, b) => {
+      const h = (b - a) / 2, m = (a + b) / 2; let sr = 0, si = 0;
+      for (let k = 0; k < 16; k++) { const v = G(m + XG[k] * h); sr += WG[k] * v[0]; si += WG[k] * v[1]; }
+      return [sr * h, si * h];
+    };
+    for (let k = 0; k + 1 < edges.length; k++) body += panel(edges[k], edges[k + 1]);
+    // tail
+    let tail = 0, Se = S, stat = false, okk = false, T1 = 0, T0 = 0, rho = NaN, rho0 = NaN, settled = false;
+    let G1 = [0, 0], Lpr = 0, Lpi = 0;
+    const kmax = 160;
+    for (let k = 1; k <= kmax; k++) {
+      G1 = G(Se); const G2 = G(Se * (1 + 1e-6));
+      okk = ok(G1) && ok(G2); if (!okk) break;
+      // Lp = log(G2/G1)/(Se*1e-6)
+      const qr = (G2[0] * G1[0] + G2[1] * G1[1]) / (G1[0] * G1[0] + G1[1] * G1[1]);
+      const qi = (G2[1] * G1[0] - G2[0] * G1[1]) / (G1[0] * G1[0] + G1[1] * G1[1]);
+      Lpr = 0.5 * Math.log(qr * qr + qi * qi) / (Se * 1e-6); Lpi = Math.atan2(qi, qr) / (Se * 1e-6);
+      const nsub = Math.ceil(Math.abs(Lpi) * Se / (4 * Math.PI));
+      if (nsub > 64) break;
+      if (k === kmax) { stat = true; break; }
+      const ns = Math.max(nsub, 1); let Tk = [0, 0];
+      for (let j = 0; j < ns; j++) { const v = panelC(Se + j * Se / ns, Se + (j + 1) * Se / ns); Tk[0] += v[0]; Tk[1] += v[1]; }
+      T0 = T1; T1 = Tk[part]; tail += T1; Se *= 2;
+      if (k > 2) {
+        if (Math.abs(T1) + Math.abs(T0) <= 1e-15 * Math.abs(body + tail)) { stat = true; T1 = 0; break; }
+        rho0 = rho; rho = T1 / T0;
+        if (Se >= Sasym && Math.abs(rho - rho0) <= 1e-9 * Math.abs(rho)) { stat = true; settled = true; break; }
+      }
+    }
+    if (stat) {
+      if (T1 !== 0) {
+        if (rho > 0 && rho < 0.85) tail += T1 * rho / (1 - rho);
+        else if (settled || Math.abs(rho) >= 0.85) tail = Math.sign(T1) * Infinity;
+      }
+    } else if (okk && (Lpr !== 0 || Lpi !== 0)) {
+      // den = Lp + Re(Lp)/(Se*Lp) ; tail -= G1/den
+      const m2 = Lpr * Lpr + Lpi * Lpi;
+      const dr = Lpr + Lpr * Lpr / (Se * m2), di = Lpi - Lpr * Lpi / (Se * m2);
+      const dd = dr * dr + di * di;
+      if (dd > 0) {
+        const tr = (G1[0] * dr + G1[1] * di) / dd, ti = (G1[1] * dr - G1[0] * di) / dd;
+        tail -= part === 0 ? tr : ti;
+      }
+    }
+    return { I: body + tail, nev };
+  }
+
+  // log phi_U(s) for normalized lam: returns [re, im], and alpha1, alpha2
+  function kernel(P, s) {
+    const lam = P.lamN, a = P.a, mu = P.mu, n = P.n;
+    let lr = 0, li = 0, a1r = 0, a1i = 0, a2r = 0, a2i = 0, mr = 0, mi = 0;
+    for (let j = 0; j < n; j++) {
+      const t = 2 * lam[j] * s, d = 1 + t * t;
+      // 1/q = (1 + i t)/d
+      const qr = 1 / d, qi = t / d;
+      lr += 0.5 * Math.log(d); li += Math.atan2(-t, 1);
+      a1r += a[j] * mu[j] * qr; a1i += a[j] * mu[j] * qi;
+      a2r += a[j] * a[j] * qr; a2i += a[j] * a[j] * qi;
+      mr += mu[j] * mu[j] * (qr - 1); mi += mu[j] * mu[j] * qi;
+    }
+    // log phi_U = -1/2 sum log q + 1/2 sum mu^2 (1/q - 1)
+    return [-0.5 * lr + 0.5 * mr, -0.5 * li + 0.5 * mi, a1r, a1i, a2r, a2i];
+  }
+  function csqrt(r, i) { const m = Math.hypot(r, i); let sr = Math.sqrt(0.5 * (m + r)), si = Math.sqrt(0.5 * (m - r)); if (i < 0) si = -si; return [sr, si]; }
+  function pdfIntegrand(P, u, v) {
+    return s => {
+      const k = kernel(P, s);
+      // E = logphi - i u s - (v - alpha1)^2/(2 alpha2) ; then / sqrt(2 pi alpha2)
+      const dr = v - k[2], di = -k[3];
+      const nr = dr * dr - di * di, ni = 2 * dr * di;
+      const den = k[4] * k[4] + k[5] * k[5];
+      const qr = (nr * k[4] + ni * k[5]) / den, qi = (ni * k[4] - nr * k[5]) / den;   // (v-a1)^2/alpha2
+      const Er = k[0] - 0.5 * qr, Ei = k[1] - u * s - 0.5 * qi;
+      const sq = csqrt(2 * Math.PI * k[4], 2 * Math.PI * k[5]);
+      const ex = Math.exp(Er), cr = ex * Math.cos(Ei), ci = ex * Math.sin(Ei);
+      const sd = sq[0] * sq[0] + sq[1] * sq[1];
+      return [(cr * sq[0] + ci * sq[1]) / sd, (ci * sq[0] - cr * sq[1]) / sd];
+    };
+  }
+  function cdfIntegrand(P, u, v) {
+    return s => {
+      const k = kernel(P, s);
+      const sq = csqrt(2 * k[4], 2 * k[5]);
+      const sd = sq[0] * sq[0] + sq[1] * sq[1];
+      // z = -(v - alpha1)/sqrt(2 alpha2)
+      const nr = -(v - k[2]), ni = k[3];
+      const zr = (nr * sq[0] + ni * sq[1]) / sd, zi = (ni * sq[0] - nr * sq[1]) / sd;
+      const r = expErfc(k[0], k[1] - u * s, zr, zi);
+      return [r[0] / s, r[1] / s];
+    };
+  }
+  // effective truncation point: beyond it |phi_U(s)| (1+s) < e^{-45}, so the integrand is negligible
+  function seff(P, S) {
+    if (P._seff && P._seff[S]) return P._seff[S];
+    const B = s => { let b = 0; for (const l of P.lamN) b += 0.25 * Math.log1p(4 * l * l * s * s); return b - Math.log1p(s); };
+    let r = S;
+    if (B(S) > 45) { let lo = 0, hi = 1; while (B(hi) <= 45) { lo = hi; hi *= 2; } for (let k = 0; k < 40; k++) { const m = 0.5 * (lo + hi); if (B(m) > 45) hi = m; else lo = m; } r = Math.min(S, Math.max(hi, 8)); }
+    (P._seff = P._seff || {})[S] = r; return r;
+  }
+  function sasym(P) { const nz = P.lamN.filter(l => l !== 0).map(Math.abs); return 8 / Math.min(...nz); }
+
+  // singular case A = omega a a' (Proposition 2.1), in terms of V ~ N(m0, sv^2)
+  function singularCdf(P, c1, c2) {
+    const w = P.omega, G = x => normcdf((x - P.m0) / P.sv), Gu = x => normcdf(-(x - P.m0) / P.sv);
+    const pint = (lo, hi) => hi <= lo ? 0 : (lo >= P.m0 ? Gu(lo) - Gu(hi) : G(hi) - G(lo));
+    if (w > 0) { if (c1 <= 0) return 0; const t = Math.sqrt(c1 / w); return pint(-t, Math.min(t, c2)); }
+    if (c1 >= 0) return G(c2);
+    const t = Math.sqrt(c1 / w); return G(Math.min(-t, c2)) + pint(t, c2);
+  }
+  function cdf(P, c1, c2, S = 1000) {
+    if (P.singular) return { F: singularCdf(P, c1, c2), nev: 0 };
+    const u = c1 / P.sc;
+    const q = qlquad(cdfIntegrand(P, u, c2), seff(P, S), 1, sasym(P));
+    let F = normcdf((c2 - P.m0) / P.sv) / 2 - q.I / (2 * Math.PI);
+    if (isFinite(F)) F = Math.min(1, Math.max(0, F));
+    return { F, nev: q.nev };
+  }
+  function pdf(P, c1, c2, S = 2000) {
+    if (P.singular) return { f: NaN, nev: 0 };
+    const u = c1 / P.sc;
+    const q = qlquad(pdfIntegrand(P, u, c2), seff(P, S), 0, sasym(P));
+    return { f: Math.max(0, q.I / Math.PI) / P.sc, nev: q.nev };
+  }
+  // marginal cdf of U: Gil-Pelaez
+  function cdfU(P, c1, S = 1000) {
+    const u = c1 / P.sc;
+    const g = s => { const k = kernel(P, s); const ex = Math.exp(k[0]), ang = k[1] - u * s; return [ex * Math.cos(ang) / s, ex * Math.sin(ang) / s]; };
+    const q = qlquad(g, seff(P, S), 1, sasym(P));
+    return { F: Math.min(1, Math.max(0, 0.5 - q.I / Math.PI)), nev: q.nev };
+  }
+
+  // ---- FFT surfaces: integral (12) / transform of P[U in du, V < v] on a uniform grid ----
+  function fft(re, im) {                      // in place, radix 2, forward exp(-i...)
+    const n = re.length;
+    for (let i = 1, j = 0; i < n; i++) { let bit = n >> 1; for (; j & bit; bit >>= 1) j ^= bit; j ^= bit; if (i < j) { [re[i], re[j]] = [re[j], re[i]]; [im[i], im[j]] = [im[j], im[i]]; } }
+    for (let len = 2; len <= n; len <<= 1) {
+      const ang = -2 * Math.PI / len, wr = Math.cos(ang), wi = Math.sin(ang);
+      for (let i = 0; i < n; i += len) {
+        let cr = 1, ci = 0;
+        for (let k = 0; k < len / 2; k++) {
+          const ar = re[i + k + len / 2], ai = im[i + k + len / 2];
+          const tr = ar * cr - ai * ci, ti = ar * ci + ai * cr;
+          re[i + k + len / 2] = re[i + k] - tr; im[i + k + len / 2] = im[i + k] - ti;
+          re[i + k] += tr; im[i + k] += ti;
+          const nc = cr * wr - ci * wi; ci = cr * wi + ci * wr; cr = nc;
+        }
+      }
+    }
+  }
+  // returns {u: Float64Array (grid), rows: [Float64Array per v]} ; kind 'pdf' | 'cdf' | 'margU'
+  // u-grid: u0 + m*du (original units), m = 0..N-1, period L.
+  function surface(P, vs, kind, u0, L, N = 16384) {
+    const ds = 2 * Math.PI / (L / P.sc);           // in normalized units of u
+    const du = L / N, sw = (N - 1) * ds / 3;
+    const out = [];
+    const re = new Float64Array(N), im = new Float64Array(N);
+    const u0n = u0 / P.sc, sCut = seff(P, 1e8);
+    for (const v of vs) {
+      for (let k = 0; k < N; k++) {
+        const s = k * ds;
+        let cr, ci;
+        if (s === 0) {
+          if (kind === 'pdf') { cr = normpdf((v - P.m0) / P.sv) / P.sv; ci = 0; }
+          else if (kind === 'cdf') { cr = normcdf((v - P.m0) / P.sv); ci = 0; }
+          else { cr = 1; ci = 0; }
+        } else if (s > sCut) { cr = 0; ci = 0;
+        } else {
+          const kk = kernel(P, s);
+          if (kind === 'margU') {
+            const ex = Math.exp(kk[0]); cr = ex * Math.cos(kk[1] - u0n * s); ci = ex * Math.sin(kk[1] - u0n * s);
+          } else if (kind === 'pdf') {
+            const g = pdfIntegrand(P, u0n, v)(s); cr = g[0]; ci = g[1];
+          } else {
+            const g = cdfIntegrand(P, u0n, v)(s); cr = g[0] * s / 2; ci = g[1] * s / 2;
+          }
+        }
+        if (s === 0 && kind !== 'margU') { /* phase factor exp(-i s u0) = 1 */ }
+        const wdw = Math.exp(-(s / sw) * (s / sw));
+        re[k] = cr * wdw; im[k] = ci * wdw;
+      }
+      const c0 = re[0];
+      fft(re, im);
+      const row = new Float64Array(N);
+      // density (normalized units) = ds/(2 pi) (2 Re sum - c0) ; convert to original units /sc
+      for (let m = 0; m < N; m++) row[m] = ds / (2 * Math.PI) * (2 * re[m] - c0) / P.sc;
+      if (kind === 'cdf') {                          // cumulate the density of P[U in du, V < v]
+        let acc = 0; const cum = new Float64Array(N); cum[0] = 0;
+        for (let m = 1; m < N; m++) { acc += 0.5 * (row[m] + row[m - 1]) * du; cum[m] = acc; }
+        out.push(cum);
+      } else out.push(row);
+    }
+    const ug = new Float64Array(N); for (let m = 0; m < N; m++) ug[m] = u0 + m * du;
+    return { u: ug, rows: out };
+  }
+
+  // ---- Monte Carlo check ----
+  function monteCarlo(A0, av, nu, Sig, c1, c2, M, seed = 12345) {
+    const n = A0.length, L = cholesky(Sig);
+    let st = seed >>> 0;
+    const rnd = () => { st = (st + 0x6D2B79F5) >>> 0; let t = st; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+    const gauss = () => { let u1 = rnd(); if (u1 < 1e-300) u1 = 1e-300; return Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * rnd()); };
+    const e = new Array(n), z = new Array(n);
+    let cnt = 0;
+    for (let m = 0; m < M; m++) {
+      for (let i = 0; i < n; i++) e[i] = gauss();
+      for (let i = 0; i < n; i++) { let s = nu[i]; for (let k = 0; k <= i; k++) s += L[i][k] * e[k]; z[i] = s; }
+      let U = 0, V = 0;
+      for (let i = 0; i < n; i++) { V += av[i] * z[i]; let t = 0; for (let j = 0; j < n; j++) t += A0[i][j] * z[j]; U += z[i] * t; }
+      if (U < c1 && V < c2) cnt++;
+    }
+    const p = cnt / M; return { p, se: Math.sqrt(p * (1 - p) / M) };
+  }
+
+  return { seff, prepare, withMean, cdf, pdf, cdfU, surface, monteCarlo, normcdf, normpdf, norminv, chi2inv, gammaP, gammaInv, eigSym, cholesky, faddeeva, expErfc, erfcReal };
+})();
+
+
+// Control-chart computations (shared by the page and the node test)
+const CH = (() => {
+  const Q = (typeof QL !== 'undefined') ? QL : require('./core.js');
+  function arMat(n, al) { return Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_, j) => Math.pow(al, Math.abs(i - j)))); }
+  function centMat(n) { return Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_, j) => ((i === j ? 1 : 0) - 1 / n) / (n - 1))); }
+  const base = new Map();
+  function model(n, al, m) {
+    const key = n + ':' + al;
+    let P = base.get(key);
+    if (!P) { P = Q.prepare(centMat(n), new Array(n).fill(1 / n), new Array(n).fill(0), arMat(n, al)); base.set(key, P); if (base.size > 8) base.delete(base.keys().next().value); }
+    return m ? Q.withMean(P, m) : P;
+  }
+  function noSignal(P, x, s) { return Q.cdf(P, s, x).F - Q.cdf(P, s, -x).F; }
+  function arl(P, x, s) { const p = noSignal(P, x, s); return 1 / Math.max(1e-300, 1 - p); }
+  // root of increasing g on [lo,hi]
+  function root(g, lo, hi, tol = 1e-10, maxit = 100) {
+    let glo = g(lo), ghi = g(hi), it = 0;
+    if (glo > 0 || ghi < 0) return NaN;
+    while (hi - lo > tol * Math.max(1, Math.abs(lo)) && it++ < maxit) {
+      // Illinois false position
+      let m = (glo * hi - ghi * lo) / (glo - ghi);
+      if (!(m > lo && m < hi)) m = 0.5 * (lo + hi);
+      const gm = g(m);
+      if (gm === 0) return m;
+      if (gm < 0) { lo = m; glo = gm; ghi *= 0.5; } else { hi = m; ghi = gm; glo *= 0.5; }
+    }
+    return 0.5 * (lo + hi);
+  }
+  function quantU(P, q, tol = 1e-11) {
+    let hi = P.meanU + 8 * Math.sqrt(P.varU);
+    while (Q.cdfU(P, hi).F < q) hi *= 2;
+    return root(u => Q.cdfU(P, u).F - q, 0, hi, tol);
+  }
+  function designs(n, al, ARL0) {
+    const P = model(n, al), pin = 1 - 1 / ARL0, beta = 1 - Math.sqrt(pin);
+    const sdV = P.sv;
+    const out = {};
+    let nev = 0;
+    // classical
+    const xc = Q.norminv(1 - beta / 2) / Math.sqrt(n), sc = Q.chi2inv(1 - beta, n - 1) / (n - 1);
+    out.classical = { x: xc, s: sc };
+    // Satterthwaite
+    const L = P.lam.map(l => l * 1); let s1 = 0, s2 = 0; for (const l of L) { s1 += l; s2 += l * l; }
+    const g = s2 / s1, h = s1 * s1 / s2;
+    out.satt = { x: sdV * Q.norminv(1 - beta / 2), s: g * Q.chi2inv(1 - beta, h) };
+    // exact marginals, independence
+    out.marg = { x: sdV * Q.norminv(1 - beta / 2), s: quantU(P, 1 - beta) };
+    // joint: equal marginal coverage q, p(q)=pin
+    const lim = s => { const q = Q.cdfU(P, s).F; return { x: sdV * Q.norminv((1 + q) / 2), s, q }; };
+    const gj = s => { const l = lim(s); return noSignal(P, l.x, l.s) - pin; };
+    let lo = out.marg.s, hi = lo, glo = gj(lo);
+    if (glo > 0) { while (glo > 0) { hi = lo; lo /= 1.03; glo = gj(lo); } }
+    else { do { lo = hi; hi *= 1.03; } while (gj(hi) < 0); }
+    out.joint = lim(root(gj, lo, hi, 1e-10));
+    for (const k of Object.keys(out)) out[k].arl = arl(P, out[k].x, out[k].s);
+    return { P, designs: out };
+  }
+  function pattern(name, n, d) {
+    const m = new Array(n).fill(0);
+    if (name === 'all') m.fill(d);
+    else if (name === 'last') { const k = Math.ceil(n / 2); for (let i = n - k; i < n; i++) m[i] = d; }
+    else if (name === 'lastone') m[n - 1] = d;
+    else if (name === 'drift') for (let i = 0; i < n; i++) m[i] = d * (2 * i - (n - 1)) / (n - 1);
+    else if (name === 'outlier') m[Math.floor((n - 1) / 2)] = d;
+    return m;
+  }
+  return { arMat, centMat, model, noSignal, arl, root, quantU, designs, pattern };
+})();
+
+
+(() => {
+const $ = id => document.getElementById(id);
+const sleep = () => new Promise(r => setTimeout(r, 0));
+const css = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+const fmt = (x, d = 5) => {
+  if (!isFinite(x)) return x > 0 ? '∞' : (x < 0 ? '−∞' : '—');
+  if (x === 0) return '0';
+  const ax = Math.abs(x);
+  let s = (ax >= 1e-4 && ax < 1e6) ? x.toPrecision(d) : x.toExponential(d - 1);
+  if (s.includes('.') && !s.includes('e')) s = s.replace(/0+$/, '').replace(/\.$/, '');
+  return s.replace('-', '−');
+};
+const fx = (x, d) => (x < 0 ? '−' : '') + Math.abs(x).toFixed(d);
+
+// ---------- colour ----------
+function hex2rgb(h) { h = h.replace('#', ''); if (h.length === 3) h = h.split('').map(c => c + c).join(''); const n = parseInt(h, 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; }
+function parseColor(c) { if (c.startsWith('#')) return hex2rgb(c); const m = c.match(/[\d.]+/g); return m ? m.slice(0, 3).map(Number) : [128, 128, 128]; }
+function mkRamp(stops) { const C = stops.map(parseColor); return t => { t = Math.max(0, Math.min(1, t)) * (C.length - 1); const i = Math.min(C.length - 2, Math.floor(t)), f = t - i; return [0, 1, 2].map(k => C[i][k] + f * (C[i + 1][k] - C[i][k])); }; }
+function seqRamp() { return mkRamp([css('--surface'), css('--r0'), css('--r1'), css('--r2'), css('--r3'), css('--r4'), css('--r5'), css('--r6')]); }
+function divRamp() { const neg = mkRamp([css('--d-mid'), css('--d-neg')]), pos = mkRamp([css('--d-mid'), css('--d-pos')]); return t => t < 0.5 ? neg((0.5 - t) * 2) : pos((t - 0.5) * 2); }
+
+// ---------- canvas helpers ----------
+function prep(cv, h) {
+  const dpr = window.devicePixelRatio || 1, w = cv.parentElement.clientWidth;
+  cv.style.height = h + 'px'; cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+  const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
+  return { g, w, h };
+}
+function ticks(lo, hi, n = 5) {
+  const span = hi - lo; if (!(span > 0)) return [lo];
+  const raw = span / n, p = Math.pow(10, Math.floor(Math.log10(raw))), m = raw / p;
+  const st = (m < 1.5 ? 1 : m < 3 ? 2 : m < 7 ? 5 : 10) * p;
+  const out = []; for (let t = Math.ceil(lo / st - 1e-9) * st; t <= hi + 1e-9 * st; t += st) out.push(Math.abs(t) < st * 1e-9 ? 0 : t);
+  return out;
+}
+const tickLab = t => { const s = Math.abs(t) >= 1000 || (Math.abs(t) < 0.01 && t !== 0) ? t.toExponential(0) : String(+t.toPrecision(6)); return s.replace('-', '−'); };
+function frame(g, w, h, M, xr, yr, xlab, ylab, opt = {}) {
+  const X = x => M.l + (x - xr[0]) / (xr[1] - xr[0]) * (w - M.l - M.r);
+  const Y = opt.logy ? (y => M.t + (Math.log(yr[1]) - Math.log(y)) / (Math.log(yr[1]) - Math.log(yr[0])) * (h - M.t - M.b))
+                     : (y => M.t + (yr[1] - y) / (yr[1] - yr[0]) * (h - M.t - M.b));
+  const fg2 = css('--fg-2'), line = css('--line'), axis = css('--axis');
+  g.font = '12px ' + css('--font-body'); g.fillStyle = fg2; g.strokeStyle = line; g.lineWidth = 1;
+  const xt = opt.xticks || ticks(xr[0], xr[1], Math.max(3, Math.floor((w - M.l - M.r) / 80)));
+  g.textAlign = 'center'; g.textBaseline = 'top';
+  for (const t of xt) { const x = X(t); if (opt.gridx) { g.beginPath(); g.moveTo(x, M.t); g.lineTo(x, h - M.b); g.stroke(); } g.fillText(tickLab(t), x, h - M.b + 6); }
+  let yt;
+  if (opt.logy) { yt = []; for (let e = Math.floor(Math.log10(yr[0])); e <= Math.ceil(Math.log10(yr[1])); e++) for (const k of [1, 2, 5]) { const v = k * Math.pow(10, e); if (v >= yr[0] * 0.999 && v <= yr[1] * 1.001) yt.push(v); } }
+  else yt = opt.yticks || ticks(yr[0], yr[1], Math.max(3, Math.floor((h - M.t - M.b) / 55)));
+  g.textAlign = 'right'; g.textBaseline = 'middle';
+  for (const t of yt) { const y = Y(t); if (opt.gridy) { g.beginPath(); g.moveTo(M.l, y); g.lineTo(w - M.r, y); g.stroke(); } g.fillText(tickLab(t), M.l - 6, y); }
+  g.strokeStyle = axis; g.beginPath(); g.moveTo(M.l, M.t); g.lineTo(M.l, h - M.b); g.lineTo(w - M.r, h - M.b); g.stroke();
+  g.fillStyle = fg2; g.font = '12.5px ' + css('--font-body');
+  if (xlab) { g.textAlign = 'center'; g.textBaseline = 'bottom'; g.fillText(xlab, M.l + (w - M.l - M.r) / 2, h - 2); }
+  if (ylab) { g.save(); g.translate(13, M.t + (h - M.t - M.b) / 2); g.rotate(-Math.PI / 2); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(ylab, 0, 0); g.restore(); }
+  return { X, Y };
+}
+function heightFor(cv, ratio, max) { return Math.round(Math.min(max, Math.max(260, cv.parentElement.clientWidth * ratio))); }
+
+// ---------- heat map ----------
+// spec: xs (horizontal values), ys (vertical values), z[ix][iy], mode 'seq'|'div', zmax, contours, rects, marker, curve
+function drawHeat(cv, spec) {
+  const H = heightFor(cv, 0.78, 440);
+  const { g, w, h } = prep(cv, H);
+  const M = { l: 58, r: 14, t: 12, b: 44 };
+  const nx = spec.xs.length, ny = spec.ys.length;
+  const xr = [spec.xs[0], spec.xs[nx - 1]], yr = [spec.ys[0], spec.ys[ny - 1]];
+  const ramp = spec.mode === 'div' ? divRamp() : seqRamp();
+  const off = document.createElement('canvas'); off.width = nx; off.height = ny;
+  const og = off.getContext('2d'), img = og.createImageData(nx, ny);
+  const zmax = spec.zmax || 1;
+  for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) {
+    const z = spec.z[i][j];
+    const t = spec.mode === 'div' ? 0.5 + 0.5 * Math.max(-1, Math.min(1, z / zmax)) : Math.max(0, Math.min(1, z / zmax));
+    const c = ramp(t), p = 4 * ((ny - 1 - j) * nx + i);
+    img.data[p] = c[0]; img.data[p + 1] = c[1]; img.data[p + 2] = c[2]; img.data[p + 3] = 255;
+  }
+  og.putImageData(img, 0, 0);
+  const dx = (xr[1] - xr[0]) / (nx - 1), dy = (yr[1] - yr[0]) / (ny - 1);
+  const T = frame(g, w, h, M, [xr[0] - dx / 2, xr[1] + dx / 2], [yr[0] - dy / 2, yr[1] + dy / 2], spec.xlab, spec.ylab);
+  g.imageSmoothingEnabled = true;
+  g.drawImage(off, M.l, M.t, w - M.l - M.r, h - M.t - M.b);
+  // contours (marching squares, no saddle disambiguation)
+  if (spec.contours) {
+    g.strokeStyle = css('--contour'); g.lineWidth = 1;
+    for (const lev of spec.contours) {
+      g.beginPath();
+      for (let i = 0; i + 1 < nx; i++) for (let j = 0; j + 1 < ny; j++) {
+        const z00 = spec.z[i][j], z10 = spec.z[i + 1][j], z11 = spec.z[i + 1][j + 1], z01 = spec.z[i][j + 1];
+        const pts = [];
+        const edge = (za, zb, xa, ya, xb, yb) => { if ((za - lev) * (zb - lev) < 0) { const f = (lev - za) / (zb - za); pts.push([xa + f * (xb - xa), ya + f * (yb - ya)]); } };
+        const x0 = spec.xs[i], x1 = spec.xs[i + 1], y0 = spec.ys[j], y1 = spec.ys[j + 1];
+        edge(z00, z10, x0, y0, x1, y0); edge(z10, z11, x1, y0, x1, y1); edge(z11, z01, x1, y1, x0, y1); edge(z01, z00, x0, y1, x0, y0);
+        for (let k = 0; k + 1 < pts.length; k += 2) { g.moveTo(T.X(pts[k][0]), T.Y(pts[k][1])); g.lineTo(T.X(pts[k + 1][0]), T.Y(pts[k + 1][1])); }
+      }
+      g.stroke();
+    }
+  }
+  if (spec.curve) {
+    g.strokeStyle = css('--accent'); g.lineWidth = 2; g.beginPath();
+    spec.curve.forEach((p, k) => k ? g.lineTo(T.X(p[0]), T.Y(p[1])) : g.moveTo(T.X(p[0]), T.Y(p[1]))); g.stroke();
+  }
+  g.save(); g.beginPath(); g.rect(M.l, M.t, w - M.l - M.r, h - M.t - M.b); g.clip();
+  for (const r of (spec.rects || [])) {
+    g.strokeStyle = r.color; g.lineWidth = 2; g.setLineDash(r.dash ? [6, 4] : []);
+    g.strokeRect(T.X(r.x0), T.Y(r.y1), T.X(r.x1) - T.X(r.x0), T.Y(r.y0) - T.Y(r.y1));
+  }
+  g.setLineDash([]);
+  if (spec.marker) {
+    const mx = T.X(spec.marker[0]), my = T.Y(spec.marker[1]);
+    g.lineWidth = 2; g.strokeStyle = css('--surface'); g.beginPath(); g.arc(mx, my, 7, 0, 2 * Math.PI); g.stroke();
+    g.strokeStyle = css('--fg'); g.beginPath(); g.arc(mx, my, 5, 0, 2 * Math.PI); g.stroke();
+  }
+  g.restore();
+  return { M, w, h, T, xr, yr, inv: (px, py) => {
+    const x = xr[0] - dx / 2 + (px - M.l) / (w - M.l - M.r) * (xr[1] - xr[0] + dx);
+    const y = yr[1] + dy / 2 - (py - M.t) / (h - M.t - M.b) * (yr[1] - yr[0] + dy);
+    return [x, y];
+  } };
+}
+function drawRamp(el, mode, lo, hi, label) {
+  el.innerHTML = '';
+  const c = document.createElement('canvas'); c.width = 160; c.height = 10;
+  const g = c.getContext('2d'), ramp = mode === 'div' ? divRamp() : seqRamp();
+  for (let i = 0; i < 160; i++) { const v = ramp(i / 159); g.fillStyle = `rgb(${v[0]},${v[1]},${v[2]})`; g.fillRect(i, 0, 1, 10); }
+  const s1 = document.createElement('span'); s1.textContent = fmt(lo, 2);
+  const s2 = document.createElement('span'); s2.textContent = fmt(hi, 2);
+  const s0 = document.createElement('span'); s0.textContent = label;
+  el.append(s0, s1, c, s2);
+}
+function tipAt(tip, plotEl, px, py, html) {
+  tip.innerHTML = html; tip.hidden = false;
+  const W = plotEl.clientWidth, tw = tip.offsetWidth, th = tip.offsetHeight;
+  let x = px + 14, y = py - th - 10;
+  if (x + tw > W) x = px - tw - 14; if (x < 0) x = 0; if (y < 0) y = py + 14;
+  tip.style.left = x + 'px'; tip.style.top = y + 'px';
+}
+
+// ---------- surfaces ----------
+function gridSurface(P, kind, vs, us, u0, L, N) {
+  // returns z[iv][iu] at display grid; kind 'pdf' | 'cdf'
+  const S = QL.surface(P, vs, kind, u0, L, N), du = L / N;
+  return S.rows.map(row => us.map(u => { const t = (u - u0) / du, k = Math.floor(t), f = t - k; return k < 0 ? 0 : k + 1 >= N ? row[N - 1] : row[k] * (1 - f) + row[k + 1] * f; }));
+}
+function margURow(P, us, u0, L, N) {
+  const S = QL.surface(P, [0], 'margU', u0, L, N), du = L / N, row = S.rows[0];
+  return us.map(u => { const t = (u - u0) / du, k = Math.floor(t), f = t - k; return k < 0 ? 0 : k + 1 >= N ? row[N - 1] : row[k] * (1 - f) + row[k + 1] * f; });
+}
+function pctl(arr, q) { const a = arr.filter(isFinite).sort((x, y) => x - y); return a.length ? a[Math.min(a.length - 1, Math.floor(q * a.length))] : 1; }
+
+// Symmetric X̄–S² surface (mean zero, so f(u,v) = f(u,-v)); cached by n, α
+const xsCache = new Map();
+async function xsSurface(n, al, kinds, need) {
+  // need (optional): {u, v} that the plotted range must contain (control limits in Example 2)
+  const key = n + ':' + al.toFixed(2) + (need ? ':' + need.u.toFixed(4) + ':' + need.v.toFixed(4) : '');
+  let C = xsCache.get(key);
+  if (!C) {
+    const P = CH.model(n, al);
+    // plotted range adapts to n and α: it covers the values at which the marginal density of S^2
+    // (of X-bar) is at least 2% of its maximum, i.e. where the joint density is visible
+    const qhi = P.meanU + 10 * Math.sqrt(P.varU), u0w = -0.1 * qhi, Lw = 4 * qhi;
+    const uw = Array.from({ length: 600 }, (_, j) => qhi * j / 599), fw = margURow(P, uw, u0w, Lw, 8192);
+    const fmax = Math.max(...fw); let jlo = 0, jhi = uw.length - 1;
+    while (jlo < jhi && fw[jlo] < 0.02 * fmax) jlo++;
+    while (jhi > jlo && fw[jhi] < 0.02 * fmax) jhi--;
+    let ulo = uw[jlo], uhi = uw[jhi];
+    if (need) uhi = Math.max(uhi, 1.06 * need.u);
+    if (ulo < 0.1 * uhi) ulo = 0;                   // small n: start at 0
+    else ulo = Math.max(0, ulo - 0.03 * (uhi - ulo));
+    let vmax = Math.sqrt(2 * Math.log(50)) * P.sv; if (need) vmax = Math.max(vmax, 1.08 * need.v);
+    const nu = 150, nvh = 45;
+    const us = Array.from({ length: nu }, (_, j) => ulo + (uhi - ulo) * j / (nu - 1));
+    const vh = Array.from({ length: nvh }, (_, i) => vmax * i / (nvh - 1));
+    const vs = vh.slice(1).reverse().map(v => -v).concat(vh);
+    const umax = uhi;
+    C = { P, us, vs, vh, umax, vmax, u0: u0w, L: Math.max(Lw, 4 * umax), N: 8192 };
+    xsCache.set(key, C); if (xsCache.size > 12) xsCache.delete(xsCache.keys().next().value);
+  }
+  for (const k of kinds) {
+    if (C[k]) continue;
+    if (k === 'margU') { C.margU = margURow(C.P, C.us, C.u0, C.L, C.N); continue; }
+    const half = [];
+    for (let i = 0; i < C.vh.length; i += 9) { half.push(...gridSurface(C.P, k, C.vh.slice(i, i + 9), C.us, C.u0, C.L, C.N)); await sleep(); }
+    if (k === 'pdf') C.pdf = half.slice(1).reverse().concat(half);
+    else { // F(u,-v) = F_U(u) - F(u,v)
+      if (!C.margUcdf) { const S = QL.surface(C.P, [1e6], 'cdf', C.u0, C.L, C.N), du = C.L / C.N, row = S.rows[0]; C.margUcdf = C.us.map(u => { const k2 = Math.max(0, Math.min(C.N - 1, Math.round((u - C.u0) / du))); return row[k2]; }); }
+      C.cdf = half.slice(1).reverse().map(r => r.map((x, j) => C.margUcdf[j] - x)).concat(half);
+    }
+  }
+  return C;
+}
+
+// ======================= Section 1 =======================
+const S1 = { view: 'pdf', sel: null, map: null, C: null, z: null };
+async function s1update() {
+  const n = +$('a1n').value, al = +$('a1al').value;
+  $('a1plot').classList.add('busy');
+  const kinds = S1.view === 'dep' ? ['pdf', 'margU'] : [S1.view];
+  const C = await xsSurface(n, al, kinds);
+  S1.C = C;
+  let z, mode = 'seq', zmax, lab;
+  if (S1.view === 'pdf') { z = C.pdf; zmax = pctl(z.flat(), 0.997); lab = 'f(u,v)'; }
+  else if (S1.view === 'cdf') { z = C.cdf; zmax = 1; lab = 'F(u,v)'; }
+  else {
+    const fV = C.vs.map(v => QL.normpdf(v / C.P.sv) / C.P.sv);
+    z = C.pdf.map((r, i) => r.map((x, j) => x - fV[i] * C.margU[j]));
+    zmax = Math.max(1e-12, pctl(z.flat().map(Math.abs), 0.998)); mode = 'div'; lab = 'f − f_U f_V';
+  }
+  S1.z = z; S1.mode = mode; S1.zmax = zmax;
+  if (!S1.sel || S1.selKey !== n + ':' + al) { S1.sel = [+(0.6 * C.P.sv).toPrecision(3), +C.P.meanU.toPrecision(3)]; S1.selKey = n + ':' + al; }
+  s1draw();
+  drawRamp($('a1ramp'), mode, mode === 'div' ? -zmax : 0, zmax, lab);
+  $('a1plot').classList.remove('busy');
+  $('a1facts').innerHTML = `<dt>sd(X̄)</dt><dd>${fmt(C.P.sv, 5)}</dd><dt>E(S²)</dt><dd>${fmt(C.P.meanU, 5)}</dd><dt>sd(S²)</dt><dd>${fmt(Math.sqrt(C.P.varU), 5)}</dd><dt>Eigenvalues of Σ<sup>½</sup>AΣ<sup>½</sup></dt><dd>${(() => { const L = C.P.lam.filter(l => l !== 0).sort((a, b) => b - a); return L.length <= 6 ? L.map(l => fmt(l, 3)).join(', ') : `${L.length} nonzero, from ${fmt(L[L.length - 1], 3)} to ${fmt(L[0], 3)}`; })()}</dd>`;
+  $('a1note').textContent = al === 0 ? 'With α = 0 the observations are independent, so X̄ and S² are independent and the dependence map is flat.' :
+    'X̄ and S² are uncorrelated for every α, but with α ≠ 0 the conditional spread of S² changes with |X̄|; the dependence map shows where the joint density departs from the product of its marginals.';
+  s1point();
+}
+function s1draw() {
+  const C = S1.C; if (!C) return;
+  S1.map = drawHeat($('a1cv'), { xs: C.vs, ys: C.us, z: S1.z, mode: S1.mode, zmax: S1.zmax, xlab: 'v = X̄', ylab: 'u = S²',
+    contours: S1.view === 'pdf' ? [0.1, 0.3, 0.5, 0.7, 0.9].map(t => t * S1.zmax) : (S1.view === 'cdf' ? [0.1, 0.25, 0.5, 0.75, 0.9] : null), marker: S1.sel });
+}
+function s1point() {
+  const C = S1.C; if (!C || !S1.sel) return;
+  const [v, u] = S1.sel, t0 = performance.now();
+  $('a1v').value = +v.toPrecision(5); $('a1u').value = +u.toPrecision(5);
+  const f = QL.pdf(C.P, u, v), F = QL.cdf(C.P, u, v), FU = QL.cdfU(C.P, u).F, FV = QL.normcdf(v / C.P.sv);
+  const ms = performance.now() - t0;
+  $('a1read').innerHTML =
+    `<div class="stat"><span class="k">f(u, v)</span><span class="v">${fmt(f.f, 7)}</span><span class="s">${f.nev} integrand evaluations</span></div>` +
+    `<div class="stat"><span class="k">F(u, v) = P(S² ≤ u, X̄ ≤ v)</span><span class="v">${fmt(F.F, 7)}</span><span class="s">${F.nev} evaluations</span></div>` +
+    `<div class="stat"><span class="k">P(S² ≤ u) · P(X̄ ≤ v)</span><span class="v">${fmt(FU * FV, 7)}</span><span class="s">what independence would give</span></div>`;
+  $('a1read').dataset.ms = ms.toFixed(1);
+}
+function bindHeatHover(cvId, tipId, plotId, getMap, valueAt, onClick) {
+  const cv = $(cvId), tip = $(tipId), plot = $(plotId);
+  cv.addEventListener('mousemove', e => {
+    const m = getMap(); if (!m) return;
+    const r = cv.getBoundingClientRect(), px = e.clientX - r.left, py = e.clientY - r.top;
+    if (px < m.M.l || px > m.w - m.M.r || py < m.M.t || py > m.h - m.M.b) { tip.hidden = true; return; }
+    const [x, y] = m.inv(px, py); const html = valueAt(x, y); if (!html) { tip.hidden = true; return; }
+    tipAt(tip, plot, px, py, html);
+  });
+  cv.addEventListener('mouseleave', () => tip.hidden = true);
+  if (onClick) cv.addEventListener('click', e => {
+    const m = getMap(); if (!m) return;
+    const r = cv.getBoundingClientRect(), px = e.clientX - r.left, py = e.clientY - r.top;
+    if (px < m.M.l || px > m.w - m.M.r || py < m.M.t || py > m.h - m.M.b) return;
+    onClick(...m.inv(px, py));
+  });
+  cv.style.cursor = onClick ? 'crosshair' : 'default';
+}
+function nearest(arr, x) { let k = 0, b = Infinity; arr.forEach((a, i) => { const d = Math.abs(a - x); if (d < b) { b = d; k = i; } }); return k; }
+bindHeatHover('a1cv', 'a1tip', 'a1plot', () => S1.map, (v, u) => {
+  const C = S1.C, i = nearest(C.vs, v), j = nearest(C.us, u);
+  const nm = S1.view === 'pdf' ? 'f' : S1.view === 'cdf' ? 'F' : 'f − f<sub>U</sub>f<sub>V</sub>';
+  return `<span class="k">X̄</span> <b>${fx(C.vs[i], 3)}</b> &nbsp;<span class="k">S²</span> <b>${fx(C.us[j], 3)}</b><br><span class="k">${nm} ≈</span> <b>${fmt(S1.z[i][j], 4)}</b><br><span class="k">click for the exact value</span>`;
+}, (v, u) => { S1.sel = [v, Math.max(0, u)]; s1draw(); s1point(); });
+function s1typed() {
+  const v = Number($('a1v').value), u = Number($('a1u').value);
+  if ($('a1v').value.trim() === '' || $('a1u').value.trim() === '' || !isFinite(v) || !isFinite(u)) return;
+  S1.sel = [v, u]; s1draw(); s1point();
+}
+$('a1go').addEventListener('click', s1typed);
+for (const id of ['a1v', 'a1u']) $(id).addEventListener('keydown', e => { if (e.key === 'Enter') s1typed(); });
+function linkN(rangeId, boxId, onChange) {
+  const r = $(rangeId), b = $(boxId);
+  r.addEventListener('input', () => b.value = r.value);
+  r.addEventListener('change', onChange);
+  b.addEventListener('change', () => { let v = Math.round(Number(b.value)); if (!isFinite(v)) v = +r.value; v = Math.max(+r.min, Math.min(+r.max, v)); b.value = v; if (+r.value !== v) { r.value = v; onChange(); } });
+}
+linkN('a1n', 'a1nI', s1update);
+$('a1al').addEventListener('input', () => $('a1alO').textContent = (+$('a1al').value).toFixed(2));
+$('a1al').addEventListener('change', s1update);
+$('a1view').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S1.view = b.dataset.v; for (const x of $('a1view').children) x.setAttribute('aria-pressed', x === b); s1update(); });
+
+// ======================= Section 2 =======================
+const S2 = { D: null, C: null, map: null, curve: null };
+async function s2update() {
+  const n = +$('b_n').value, al = +$('b_al').value, A0 = +$('b_arl').value;
+  $('b_status').textContent = 'Calibrating limits…'; $('b_plot').classList.add('busy'); await sleep();
+  const t0 = performance.now();
+  const R = CH.designs(n, al, A0); S2.D = R.designs; S2.P = R.P; S2.n = n; S2.al = al;
+  const ms = performance.now() - t0;
+  const D = S2.D;
+  const row = (nm, d, cls) => `<tr><td>${nm}</td><td class="num">${d.x.toFixed(5)}</td><td class="num">${d.s.toFixed(5)}</td><td class="num"${cls ? ` style="color:var(${cls})"` : ''}>${d.arl.toFixed(2)}</td></tr>`;
+  $('b_tab').innerHTML = `<thead><tr><th>How the limits are chosen</th><th style="text-align:right">x<sub>m</sub></th><th style="text-align:right">s<sub>m</sub></th><th style="text-align:right">Actual ARL</th></tr></thead><tbody>` +
+    row('Autocorrelation ignored (classical)', D.classical) + row('Independence + Satterthwaite for S²', D.satt) + row('Independence + exact marginals', D.marg) + row('Joint distribution', D.joint) + '</tbody>';
+  $('b_status').textContent = `Limits calibrated in ${(ms / 1000).toFixed(2)} s.`;
+  const C = await xsSurface(n, al, ['pdf'], { u: Math.max(D.joint.s, D.classical.s), v: Math.max(D.joint.x, D.classical.x) }); S2.C = C;
+  $('b_plot').classList.remove('busy');
+  s2draw();
+  await s3update();
+}
+function s2draw() {
+  const C = S2.C, D = S2.D; if (!C || !D) return;
+  const zmax = pctl(C.pdf.flat(), 0.997);
+  S2.map = drawHeat($('b_cv'), { xs: C.vs, ys: C.us, z: C.pdf, mode: 'seq', zmax, xlab: 'v = X̄', ylab: 'u = S²',
+    rects: [{ x0: -D.classical.x, x1: D.classical.x, y0: -1, y1: D.classical.s, color: css('--lim-classic'), dash: true },
+            { x0: -D.joint.x, x1: D.joint.x, y0: -1, y1: D.joint.s, color: css('--lim-exact') }] });
+}
+bindHeatHover('b_cv', 'b_tip', 'b_plot', () => S2.map, (v, u) => {
+  const C = S2.C, i = nearest(C.vs, v), j = nearest(C.us, u);
+  return `<span class="k">X̄</span> <b>${fx(C.vs[i], 3)}</b> &nbsp;<span class="k">S²</span> <b>${fx(C.us[j], 3)}</b><br><span class="k">f ≈</span> <b>${fmt(C.pdf[i][j], 4)}</b>`;
+});
+
+// the δ axis adapts to n, α and the pattern: it runs from 0 to a round number at which the
+// chart with joint-distribution limits signals almost immediately (ARL about 1.2)
+let dGrid = Array.from({ length: 61 }, (_, k) => k * 0.05);
+S2.dmax = 3; S2.d = 1;
+const niceUp = x => { const p = Math.pow(10, Math.floor(Math.log10(x))), m = x / p; return (m <= 1 ? 1 : m <= 1.2 ? 1.2 : m <= 1.5 ? 1.5 : m <= 2 ? 2 : m <= 2.5 ? 2.5 : m <= 3 ? 3 : m <= 4 ? 4 : m <= 5 ? 5 : m <= 6 ? 6 : m <= 8 ? 8 : 10) * p; }; const tidy = x => +x.toPrecision(6);
+const niceNear = x => { const p = Math.pow(10, Math.floor(Math.log10(x))), m = x / p; return (m < 1.5 ? 1 : m < 3.5 ? 2 : m < 7.5 ? 5 : 10) * p; };
+function deltaRange(n, al, pat, D) {
+  const A = d => CH.arl(CH.model(n, al, CH.pattern(pat, n, d)), D.joint.x, D.joint.s);
+  let hi = 0.25; while (A(hi) > 1.2 && hi < 50) hi *= 1.6;
+  let lo = hi / 1.6;
+  for (let k = 0; k < 5; k++) { const m = 0.5 * (lo + hi); if (A(m) > 1.2) lo = m; else hi = m; }
+  return tidy(niceUp(Math.min(50, hi)));
+}
+const dStep = () => Math.pow(10, Math.floor(Math.log10(S2.dmax)) - 2);
+const dDec = () => Math.max(0, 2 - Math.floor(Math.log10(S2.dmax)));
+async function s3update() {
+  const D = S2.D; if (!D) return;
+  const n = S2.n, al = S2.al, pat = $('b_pat').value, tok = {};
+  S2.tok = tok;
+  $('c_status').textContent = 'Computing the ARL curve…'; await sleep();
+  const dmax = deltaRange(n, al, pat, D);
+  if (S2.tok !== tok) return;
+  if (dmax !== S2.dmax) { S2.dmax = dmax; S2.d = tidy(niceNear(dmax / 3)); }
+  const K = 25;
+  dGrid = Array.from({ length: K }, (_, k) => k * dmax / (K - 1));
+  const J = [], Cl = [];
+  S2.curve = { J, Cl, pat };                      // filled progressively and redrawn as it grows
+  // compute the points in a coarse-to-fine order so that the whole curve appears early
+  const order = []; for (const st of [8, 4, 2, 1]) for (let k = 0; k < K; k += st) if (!order.includes(k)) order.push(k);
+  let done = 0, t0 = performance.now();
+  for (const k of order) {
+    const P = CH.model(n, al, CH.pattern(pat, n, dGrid[k]));
+    J[k] = CH.arl(P, D.joint.x, D.joint.s); Cl[k] = CH.arl(P, D.classical.x, D.classical.s); done++;
+    if (performance.now() - t0 > 120 || done === K) {
+      t0 = performance.now();
+      $('c_status').textContent = done < K ? `Computing the ARL curve… ${done}/${K}` : '';
+      s3set(S2.d); await sleep(); if (S2.tok !== tok) return;
+    }
+  }
+  $('c_status').textContent = '';
+}
+// monotone cubic (Fritsch-Carlson) interpolant of log ARL through the computed points
+function makeInterp(ys, floor) {
+  const xs = [], ls = [];
+  dGrid.forEach((d, k) => { if (ys[k] !== undefined && isFinite(ys[k])) { xs.push(d); ls.push(Math.log(Math.max(floor, ys[k]))); } });
+  const m = xs.length; if (m < 2) return null;
+  const del = [], tg = new Array(m);
+  for (let i = 0; i + 1 < m; i++) del.push((ls[i + 1] - ls[i]) / (xs[i + 1] - xs[i]));
+  tg[0] = del[0]; tg[m - 1] = del[m - 2];
+  for (let i = 1; i + 1 < m; i++) tg[i] = del[i - 1] * del[i] <= 0 ? 0 : (del[i - 1] + del[i]) / 2;
+  for (let i = 0; i + 1 < m; i++) {
+    if (del[i] === 0) { tg[i] = tg[i + 1] = 0; continue; }
+    const p = tg[i] / del[i], q = tg[i + 1] / del[i], r = p * p + q * q;
+    if (r > 9) { const t = 3 / Math.sqrt(r); tg[i] = t * p * del[i]; tg[i + 1] = t * q * del[i]; }
+  }
+  const f = x => {
+    let i = 0; while (i + 2 < m && x > xs[i + 1]) i++;
+    const h = xs[i + 1] - xs[i], t = Math.max(0, Math.min(1, (x - xs[i]) / h));
+    const h00 = (1 + 2 * t) * (1 - t) * (1 - t), h10 = t * (1 - t) * (1 - t), h01 = t * t * (3 - 2 * t), h11 = t * t * (t - 1);
+    return Math.exp(h00 * ls[i] + h10 * h * tg[i] + h01 * ls[i + 1] + h11 * h * tg[i + 1]);
+  };
+  f.xs = xs; f.complete = m === dGrid.length;
+  return f;
+}
+let s3timer = 0;
+function s3set(d, mode) {
+  // mode 'move': while the line moves, use the interpolated curve if exact evaluation is slow,
+  // and compute the exact values once the line stops
+  const D = S2.D; if (!D || !S2.curve) return;
+  const st = dStep(); d = Math.max(0, Math.min(S2.dmax, Math.round(d / st) * st)); S2.d = d;
+  const n = S2.n, al = S2.al, pat = $('b_pat').value;
+  const m = CH.pattern(pat, n, d);
+  clearTimeout(s3timer);
+  let aJ, aC, exact = true, ms = S2.msARL || 0;
+  const iJ = makeInterp(S2.curve.J, 1), iC = makeInterp(S2.curve.Cl, 1);
+  if (mode === 'move' && ms > 25 && iJ && iC && iJ.complete && iC.complete) {
+    aJ = iJ(d); aC = iC(d); exact = false;
+    s3timer = setTimeout(() => s3set(S2.d), 180);
+  } else {
+    const P = CH.model(n, al, m), t0 = performance.now();
+    aJ = CH.arl(P, D.joint.x, D.joint.s); aC = CH.arl(P, D.classical.x, D.classical.s);
+    ms = (performance.now() - t0) / 2; S2.msARL = ms;
+  }
+  S2.at = { d, aJ, aC, exact };
+  s3draw();
+  const mtxt = n <= 10 ? '(' + m.map(x => fx(x, Math.max(2, dDec()))).join(', ') + ')' : `${m.filter(x => x !== 0).length} of ${n} entries nonzero`;
+  const vv = x => exact ? x.toFixed(3) : '≈ ' + x.toPrecision(4);
+  $('c_read').innerHTML =
+    `<div class="stat"><span class="k">Shift size δ</span><span class="v">${d.toFixed(dDec())}</span><span class="s">m′ = ${mtxt}</span></div>` +
+    `<div class="stat"><span class="k">ARL, control limits from the joint distribution</span><span class="v">${vv(aJ)}</span></div>` +
+    `<div class="stat"><span class="k">ARL, classical control limits</span><span class="v">${vv(aC)}</span></div>`;
+  $('c_note').textContent = `n = ${n}, α = ${al.toFixed(2)}, target in-control ARL ${$('b_arl').value}. Each ARL takes two evaluations of the distribution function (about ${ms < 1 ? '<1' : ms.toFixed(0)} ms here)${ms > 25 ? '; while the line moves the values are read from the curve, and the exact values follow when it stops' : ''}. ` +
+    (pat === 'all' ? 'A common shift is annihilated by the centring in S², so here S² stays central.' : 'Under this pattern S² is a noncentral quadratic form, so the Laguerre series of Schöne and Schmid does not apply; the single integral treats it like the central case.') +
+    ' The chart with classical control limits signals sooner, but only because its in-control ARL is far below the target.';
+}
+function s3draw() {
+  const cur = S2.curve; if (!cur) return;
+  const cv = $('c_cv'), H = heightFor(cv, 0.62, 340), { g, w, h } = prep(cv, H);
+  const M = { l: 58, r: 14, t: 12, b: 44 };
+  const all = cur.J.concat(cur.Cl).concat(S2.at ? [S2.at.aJ, S2.at.aC] : []).filter(isFinite);
+  if (!all.length) return;
+  const yr = [Math.max(1, Math.min(...all) * 0.8), Math.max(...all) * 1.25];
+  const T = frame(g, w, h, M, [0, S2.dmax], yr, 'Shift size δ', 'ARL (log scale)', { logy: true, gridy: true });
+  const line = (ys, col, dash) => {
+    const f = makeInterp(ys, yr[0]); if (!f) return;
+    const x0 = f.xs[0], x1 = f.xs[f.xs.length - 1], NP = 240;
+    g.strokeStyle = col; g.lineWidth = 2; g.lineJoin = 'round'; g.setLineDash(dash ? [6, 4] : []); g.beginPath();
+    for (let q = 0; q <= NP; q++) { const x = x0 + (x1 - x0) * q / NP, y = T.Y(Math.max(yr[0], f(x))); q ? g.lineTo(T.X(x), y) : g.moveTo(T.X(x), y); }
+    g.stroke(); g.setLineDash([]);
+  };
+  line(cur.Cl, css('--lim-classic'), true); line(cur.J, css('--lim-exact'), false);
+  const at = S2.at;
+  if (at) {
+    const x = T.X(at.d);
+    g.strokeStyle = css('--fg-2'); g.lineWidth = 1.5; g.beginPath(); g.moveTo(x, M.t); g.lineTo(x, h - M.b); g.stroke();
+    g.fillStyle = css('--fg-2'); g.beginPath(); g.moveTo(x - 6, h - M.b); g.lineTo(x + 6, h - M.b); g.lineTo(x, h - M.b - 8); g.closePath(); g.fill();
+    for (const [y, col] of [[at.aJ, css('--lim-exact')], [at.aC, css('--lim-classic')]]) {
+      g.fillStyle = col; g.strokeStyle = css('--surface'); g.lineWidth = 2; g.beginPath(); g.arc(x, T.Y(Math.max(yr[0], y)), 5, 0, 2 * Math.PI); g.fill(); g.stroke();
+    }
+    g.font = '500 12.5px ' + css('--font-mono'); g.textBaseline = 'middle';
+    const right = x < w - 110, lx = right ? x + 10 : x - 10; g.textAlign = right ? 'left' : 'right';
+    let yJ = T.Y(Math.max(yr[0], at.aJ)), yC = T.Y(Math.max(yr[0], at.aC));
+    if (Math.abs(yJ - yC) < 18) { const mid = (yJ + yC) / 2, s = yJ <= yC ? -1 : 1; yJ = mid + 9 * s; yC = mid - 9 * s; }
+    for (const [yy, val, key] of [[yJ, at.aJ, 'joint'], [yC, at.aC, 'classical']]) {
+      const txt = `${key} ${val.toFixed(2)}`, tw = g.measureText(txt).width;
+      g.fillStyle = css('--surface'); g.globalAlpha = 0.9; g.fillRect(right ? lx - 3 : lx - tw - 3, yy - 9, tw + 6, 18); g.globalAlpha = 1;
+      g.fillStyle = css('--fg'); g.fillText(txt, lx, yy);
+    }
+  }
+  S2.cmap = { M, w, h, T };
+}
+(() => {
+  const cv = $('c_cv');
+  let pend = null, raf = 0, drag = false;
+  const toD = e => { const m = S2.cmap; if (!m) return null; const r = cv.getBoundingClientRect(), px = e.clientX - r.left; return (px - m.M.l) / (m.w - m.M.l - m.M.r) * S2.dmax; };
+  const go = d => { if (d === null) return; pend = d; if (!raf) raf = requestAnimationFrame(() => { raf = 0; s3set(pend, 'move'); }); };
+  cv.addEventListener('pointermove', e => { if (e.pointerType === 'mouse' || drag) go(toD(e)); });
+  cv.addEventListener('pointerdown', e => { drag = true; try { cv.setPointerCapture(e.pointerId); } catch (_) {} go(toD(e)); });
+  cv.addEventListener('pointerup', () => drag = false);
+  cv.addEventListener('pointercancel', () => drag = false);
+  cv.style.touchAction = 'pan-y'; cv.style.cursor = 'ew-resize';
+  cv.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowUp') { e.preventDefault(); s3set(S2.d + S2.dmax / 60, 'move'); }
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') { e.preventDefault(); s3set(S2.d - S2.dmax / 60, 'move'); }
+  });
+})();
+
+// n and α for Example 2 appear twice (design card and out-of-control card); keep them in sync
+function setS2(n, al) {
+  for (const id of ['b_n', 'b_nI', 'c_n', 'c_nI']) $(id).value = n;
+  for (const id of ['b_al', 'c_al']) $(id).value = al;
+  for (const id of ['b_alO', 'c_alO']) $(id).textContent = (+al).toFixed(2);
+}
+for (const [r, bx] of [['b_n', 'b_nI'], ['c_n', 'c_nI']]) {
+  $(r).addEventListener('input', () => { for (const id of ['b_n', 'b_nI', 'c_n', 'c_nI']) $(id).value = $(r).value; });
+  $(r).addEventListener('change', () => { setS2($(r).value, $('b_al').value); s2update(); });
+  $(bx).addEventListener('change', () => { let v = Math.round(Number($(bx).value)); if (!isFinite(v)) v = +$('b_n').value; v = Math.max(3, Math.min(100, v)); const ch = v !== +$('b_n').value; setS2(v, $('b_al').value); if (ch) s2update(); });
+}
+for (const r of ['b_al', 'c_al']) {
+  $(r).addEventListener('input', () => { for (const id of ['b_al', 'c_al']) $(id).value = $(r).value; for (const id of ['b_alO', 'c_alO']) $(id).textContent = (+$(r).value).toFixed(2); });
+  $(r).addEventListener('change', () => { setS2($('b_n').value, $(r).value); s2update(); });
+}
+$('b_arl').addEventListener('change', s2update);
+$('b_pat').addEventListener('change', s3update);
+
+// ======================= Section 3: calculator =======================
+const I = n => Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_, j) => +(i === j)));
+const presets = {
+  xs: () => ({ n: 5, A: CH.centMat(5), a: new Array(5).fill(0.2), mu: new Array(5).fill(0), S: CH.arMat(5, 0.3), u: 1, v: 1 }),
+  t3: () => ({ n: 3, A: [[1.5, 0, 0], [0, 0.7, 0], [0, 0, -0.6]], a: [1, -2, 0.5], mu: [0.3, 0.5, -1], S: I(3), u: 1.5, v: 0 }),
+  corr: () => ({ n: 3, A: [[1, 0.5, 0], [0.5, 2, -0.3], [0, -0.3, 0.8]], a: [1, 0, -1], mu: [0.5, 0, 0.2], S: [[1, 0.4, 0.2], [0.4, 1, 0.4], [0.2, 0.4, 1]], u: 4, v: 0.5 }),
+  xs20: () => ({ n: 20, A: CH.centMat(20), a: new Array(20).fill(0.05), mu: new Array(20).fill(0), S: CH.arMat(20, 0.5), u: 1, v: 0.3 }),
+  sing: () => ({ n: 2, A: [[1, 1], [1, 1]], a: [1, 1], mu: [0.2, 0], S: I(2), u: 2, v: 1 }),
+  cone: () => ({ n: 4, A: [[1, 0, 0, 0], [0, -1, 0, 0], [0, 0, 1, 0], [0, 0, 0, -1]], a: [1, 1, 0, 0], mu: [0, 0, 0, 0], S: I(4), u: 0.5, v: 0.3 })
+};
+const trim = x => { const s = String(+(+x).toPrecision(10)); return s; };
+const GRIDMAX = 10;
+function buildInputs(cfg) {
+  const n = cfg.n, box = $('e_mats'); box.innerHTML = ''; box.dataset.n = n; box.dataset.mode = n > GRIDMAX ? 'text' : 'grid';
+  const custom = () => { $('e_pre').value = 'custom'; };
+  if (n > GRIDMAX) {
+    const mkT = (name, lab, txt, rows) => {
+      const d = document.createElement('div'); d.className = 'mat'; d.style.flex = '1 1 300px';
+      const l = document.createElement('label'); l.className = 'lab'; l.innerHTML = lab; l.htmlFor = 'e_t_' + name; d.append(l);
+      const t = document.createElement('textarea'); t.id = 'e_t_' + name; t.dataset.m = name; t.rows = rows; t.spellcheck = false; t.value = txt; t.wrap = 'off';
+      t.addEventListener('input', custom); d.append(t); box.append(d);
+    };
+    const t15 = x => String(+(+x).toPrecision(15)), mt = M => M.map(r => r.map(t15).join(' ')).join('\n'), vt = v => v.map(t15).join(' ');
+    mkT('A', `A (${n} rows of ${n} numbers; symmetrized)`, mt(cfg.A), Math.min(n, 10));
+    mkT('S', `Σ (${n} rows of ${n} numbers; positive definite)`, mt(cfg.S), Math.min(n, 10));
+    mkT('a', `a (${n} numbers)`, vt(cfg.a), 2);
+    mkT('mu', `μ (${n} numbers)`, vt(cfg.mu), 2);
+    const p = document.createElement('p'); p.className = 'note'; p.style.flexBasis = '100%';
+    p.textContent = `For n > ${GRIDMAX}, enter the matrices as text: one row per line, numbers separated by spaces or commas. You can paste from a spreadsheet or MATLAB.`;
+    box.append(p);
+    return;
+  }
+  const mk = (name, lab, rows, cols, get) => {
+    const d = document.createElement('div'); d.className = 'mat';
+    const l = document.createElement('span'); l.className = 'lab'; l.innerHTML = lab; d.append(l);
+    const gr = document.createElement('div'); gr.className = 'grid'; gr.style.gridTemplateColumns = `repeat(${cols}, 64px)`;
+    for (let i = 0; i < rows; i++) for (let j = 0; j < cols; j++) {
+      const inp = document.createElement('input'); inp.type = 'text'; inp.inputMode = 'decimal'; inp.value = trim(get(i, j)); inp.dataset.m = name; inp.dataset.i = i; inp.dataset.j = j;
+      inp.setAttribute('aria-label', `${name}[${i + 1},${j + 1}]`);
+      inp.addEventListener('input', () => { custom(); if (name === 'A' || name === 'S') { const tw = box.querySelector(`input[data-m="${name}"][data-i="${j}"][data-j="${i}"]`); if (tw && tw !== inp) tw.value = inp.value; } });
+      gr.append(inp);
+    }
+    d.append(gr); box.append(d);
+  };
+  mk('A', 'A (symmetric)', n, n, (i, j) => cfg.A[i][j]);
+  mk('a', 'a', n, 1, i => cfg.a[i]);
+  mk('mu', 'μ', n, 1, i => cfg.mu[i]);
+  mk('S', 'Σ (positive definite)', n, n, (i, j) => cfg.S[i][j]);
+}
+const nameOf = m => m === 'S' ? 'Σ' : m === 'mu' ? 'μ' : m;
+const num = (t, what) => { t = t.trim().replace(/−/g, '-'); const x = Number(t); if (t === '' || !isFinite(x)) throw new Error(`${what} is not a number.`); return x; };
+function readInputs() {
+  const box = $('e_mats'), n = +box.dataset.n;
+  let A = [], S = [], a = [], mu = [];
+  if (box.dataset.mode === 'text') {
+    const toks = line => line.trim().split(/[\s,;]+/).filter(s => s !== '');
+    const mat = m => {
+      const lines = box.querySelector(`textarea[data-m="${m}"]`).value.split(/\n/).filter(l => l.trim() !== '');
+      if (lines.length !== n) throw new Error(`${nameOf(m)} must have ${n} rows (it has ${lines.length}).`);
+      return lines.map((l, i) => { const t = toks(l); if (t.length !== n) throw new Error(`Row ${i + 1} of ${nameOf(m)} must have ${n} numbers (it has ${t.length}).`); return t.map((s, j) => num(s, `${nameOf(m)}[${i + 1},${j + 1}]`)); });
+    };
+    const vec = m => { const t = toks(box.querySelector(`textarea[data-m="${m}"]`).value); if (t.length !== n) throw new Error(`${nameOf(m)} must have ${n} numbers (it has ${t.length}).`); return t.map((s, i) => num(s, `${nameOf(m)}[${i + 1}]`)); };
+    A = mat('A'); S = mat('S'); a = vec('a'); mu = vec('mu');
+  } else {
+    const get = (m, i, j) => num(box.querySelector(`input[data-m="${m}"][data-i="${i}"][data-j="${j}"]`).value, `Entry ${nameOf(m)}[${i + 1}${m === 'A' || m === 'S' ? ',' + (j + 1) : ''}]`);
+    for (let i = 0; i < n; i++) { A.push([]); S.push([]); a.push(get('a', i, 0)); mu.push(get('mu', i, 0)); for (let j = 0; j < n; j++) { A[i].push(get('A', i, j)); S[i].push(get('S', i, j)); } }
+  }
+  for (let i = 0; i < n; i++) for (let j = 0; j < i; j++) if (Math.abs(S[i][j] - S[j][i]) > 1e-12 * (Math.abs(S[i][j]) + Math.abs(S[j][i]) + 1)) throw new Error('Σ must be symmetric.');
+  const u = Number($('e_u').value), v = Number($('e_v').value);
+  if (!isFinite(u) || !isFinite(v)) throw new Error('u and v must be numbers.');
+  return { n, A, S, a, mu, u, v };
+}
+function curCfg() { try { return readInputs(); } catch (e) { return null; } }
+function setPreset(k) {
+  const c = presets[k](); $('e_n').value = c.n; $('e_u').value = c.u; $('e_v').value = c.v; buildInputs(c); calc();
+}
+$('e_pre').addEventListener('change', () => { const k = $('e_pre').value; if (k !== 'custom') setPreset(k); });
+$('e_n').addEventListener('change', () => {
+  let n = Math.round(Number($('e_n').value)); if (!isFinite(n)) n = +$('e_mats').dataset.n; n = Math.max(1, Math.min(100, n)); $('e_n').value = n;
+  if (n === +$('e_mats').dataset.n) return;
+  const old = curCfg();
+  const g = (M, i, j, d) => (old && M && i < M.length && j < M.length) ? M[i][j] : d;
+  const gv = (v, i, d) => (old && v && i < v.length) ? v[i] : d;
+  const c = { n, A: [], S: [], a: [], mu: [] };
+  for (let i = 0; i < n; i++) { c.A.push([]); c.S.push([]); c.a.push(gv(old && old.a, i, 1)); c.mu.push(gv(old && old.mu, i, 0)); for (let j = 0; j < n; j++) { c.A[i].push(g(old && old.A, i, j, +(i === j))); c.S[i].push(g(old && old.S, i, j, +(i === j))); } }
+  $('e_pre').value = 'custom'; buildInputs(c);
+});
+const E = { map: null };
+async function calc() {
+  $('e_err').hidden = true;
+  let c, P;
+  try { c = readInputs(); P = QL.prepare(c.A, c.a, c.mu, c.S); }
+  catch (e) { $('e_err').textContent = e.message; $('e_err').hidden = false; return; }
+  E.c = c; E.P = P;
+  const t0 = performance.now(); const F = QL.cdf(P, c.u, c.v); const t1 = performance.now();
+  const f = QL.pdf(P, c.u, c.v); const t2 = performance.now();
+  const FU = P.singular ? NaN : QL.cdfU(P, c.u).F, FV = QL.normcdf((c.v - P.m0) / P.sv);
+  E.F = F.F;
+  $('e_read').innerHTML =
+    `<div class="stat"><span class="k">f<sub>U,V</sub>(u, v)</span><span class="v">${P.singular ? 'none' : fmt(f.f, 10)}</span><span class="s">${P.singular ? 'no joint density: U = ωV²' : `${f.nev} evaluations · ${(t2 - t1).toFixed(1)} ms`}</span></div>` +
+    `<div class="stat"><span class="k">F<sub>U,V</sub>(u, v)</span><span class="v">${fmt(F.F, 10)}</span><span class="s">${P.singular ? 'closed form (U = ωV²)' : `${F.nev} evaluations · ${(t1 - t0).toFixed(1)} ms`}</span></div>` +
+    `<div class="stat"><span class="k">P(U ≤ u)</span><span class="v">${P.singular ? '—' : fmt(FU, 8)}</span></div>` +
+    `<div class="stat"><span class="k">P(V ≤ v)</span><span class="v">${fmt(FV, 8)}</span></div>`;
+  const lam = P.lam.slice().sort((x, y) => y - x);
+  const cond = P.singular ? `A is of the form ωaa′ with ω = ${fmt(P.omega, 6)} (after the reduction), so U = ωV²: F is computed in closed form and there is no joint density.`
+    : P.absConv ? 'The density integral converges absolutely (Theorem 3.1).'
+    : (P.a0sq > 1e-20 * P.asum.aa ? `a has a component in the null space of A and the rank is r = ${P.r} < 3. The conditions of Theorem 3.1 for absolute convergence fail; the formula holds in the damped (Abel–Gauss) sense wherever the density is finite and continuous.`
+      : (Math.abs(P.aAa) <= 1e-10 * Math.abs(P.asum.aa / P.sc) ? `a lies in the range of A with a′A⁺a = 0 (the null cone). The conditions of Theorem 3.1 for absolute convergence fail; the formula holds in the damped (Abel–Gauss) sense wherever the density is finite and continuous.` : `a lies in the range of A and the rank is r = ${P.r} < 4. The conditions of Theorem 3.1 for absolute convergence fail; the formula holds in the damped (Abel–Gauss) sense wherever the density is finite and continuous.`));
+  $('e_diag').innerHTML =
+    `<div>Eigenvalues of Σ<sup>½</sup>AΣ<sup>½</sup>: <span class="mono">${lam.length <= 8 ? lam.map(l => fmt(l, 4)).join(', ') : `${lam.filter(l => l > 0).length} positive, ${lam.filter(l => l < 0).length} negative, ${lam.filter(l => l === 0).length} zero; range ${fmt(lam[lam.length - 1], 4)} to ${fmt(lam[0], 4)}`}</span></div>` +
+    `<div>Rank r = ${P.r}; U is ${lam[lam.length - 1] >= 0 ? 'nonnegative' : lam[0] <= 0 ? 'nonpositive' : 'indefinite'}</div>` +
+    `<div>E(U) = <span class="mono">${fmt(P.meanU, 6)}</span>, sd(U) = <span class="mono">${fmt(Math.sqrt(P.varU), 6)}</span></div>` +
+    `<div>E(V) = <span class="mono">${fmt(P.m0, 6)}</span>, sd(V) = <span class="mono">${fmt(P.sv, 6)}</span></div>` +
+    `<div>${cond}</div>`;
+  await sleep();
+  calcMap();
+}
+function calcMap() {
+  const P = E.P, c = E.c; if (!P) return;
+  const sdU = Math.sqrt(P.varU), lam = P.lam, pos = Math.min(...lam) >= 0, neg = Math.max(...lam) <= 0;
+  let vlo = P.m0 - 4 * P.sv, vhi = P.m0 + 4 * P.sv;
+  vlo = Math.min(vlo, c.v - 0.5 * P.sv); vhi = Math.max(vhi, c.v + 0.5 * P.sv);
+  let ulo = pos ? Math.max(0, P.meanU - 4 * sdU) : P.meanU - 4 * sdU, uhi = neg ? Math.min(0, P.meanU + 4 * sdU) : P.meanU + 4 * sdU;
+  if (!P.singular) { ulo = Math.min(ulo, c.u - 0.3 * sdU); uhi = Math.max(uhi, c.u + 0.3 * sdU); }
+  const nv = 81, nu = 121;
+  const vs = Array.from({ length: nv }, (_, i) => vlo + (vhi - vlo) * i / (nv - 1));
+  if (P.singular) {
+    const q0 = vlo * vhi <= 0 ? 0 : Math.min(vlo * vlo, vhi * vhi), q1 = Math.max(vlo * vlo, vhi * vhi);
+    const us = [P.omega * q0, P.omega * q1].sort((x, y) => x - y);
+    us[0] = Math.min(us[0], c.u); us[1] = Math.max(us[1], c.u); const pad = 0.04 * (us[1] - us[0] || 1); us[0] -= pad; us[1] += pad;
+    const ys = Array.from({ length: nu }, (_, j) => us[0] + (us[1] - us[0]) * j / (nu - 1));
+    const z = vs.map(() => ys.map(() => 0));
+    E.map = drawHeat($('e_cv'), { xs: vs, ys, z, mode: 'seq', zmax: 1, xlab: 'v', ylab: 'u', curve: vs.map(v => [v, P.omega * v * v]), marker: [c.v, c.u] });
+    E.z = null; $('e_ramp').textContent = 'The distribution is concentrated on the curve u = ωv².';
+    return;
+  }
+  const us = Array.from({ length: nu }, (_, j) => ulo + (uhi - ulo) * j / (nu - 1));
+  const span = 24 * sdU + Math.abs(P.meanU);
+  const u0 = pos ? -0.05 * span : P.meanU - 12 * sdU - (neg ? Math.abs(P.meanU) : 0);
+  const L = pos ? span : (neg ? Math.abs(u0) * 1.05 : 24 * sdU);
+  const z = gridSurface(P, 'pdf', vs, us, u0, L, 8192);
+  const zmax = Math.max(1e-300, pctl(z.flat(), 0.995));
+  E.z = z; E.vs = vs; E.us = us;
+  E.map = drawHeat($('e_cv'), { xs: vs, ys: us, z, mode: 'seq', zmax, xlab: 'v', ylab: 'u', contours: [0.1, 0.3, 0.5, 0.7, 0.9].map(t => t * zmax), marker: [c.v, c.u] });
+  drawRamp($('e_ramp'), 'seq', 0, zmax, 'f(u,v)');
+}
+bindHeatHover('e_cv', 'e_tip', 'e_plot', () => E.map, (v, u) => {
+  if (!E.z) return `<span class="k">v</span> <b>${fx(v, 3)}</b> <span class="k">u</span> <b>${fx(u, 3)}</b><br><span class="k">click to evaluate F here</span>`;
+  const i = nearest(E.vs, v), j = nearest(E.us, u);
+  return `<span class="k">v</span> <b>${fx(E.vs[i], 3)}</b> &nbsp;<span class="k">u</span> <b>${fx(E.us[j], 3)}</b><br><span class="k">f ≈</span> <b>${fmt(E.z[i][j], 4)}</b><br><span class="k">click to evaluate here</span>`;
+}, (v, u) => { $('e_v').value = +v.toPrecision(4); $('e_u').value = +u.toPrecision(4); calc(); });
+$('e_go').addEventListener('click', calc);
+for (const id of ['e_u', 'e_v']) $(id).addEventListener('keydown', e => { if (e.key === 'Enter') calc(); });
+
+// ---------- theme & resize ----------
+function redrawAll() { s1draw(); if (S1.C) drawRamp($('a1ramp'), S1.mode, S1.mode === 'div' ? -S1.zmax : 0, S1.zmax, S1.mode === 'div' ? 'f − f_U f_V' : (S1.view === 'cdf' ? 'F(u,v)' : 'f(u,v)')); s2draw(); s3draw(); calcMap(); }
+let rz; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(redrawAll, 150); });
+window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', redrawAll);
+new MutationObserver(redrawAll).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
+// ---------- theme ----------
+function setTheme(t) {
+  if (t === 'auto') document.documentElement.removeAttribute('data-theme'); else document.documentElement.setAttribute('data-theme', t);
+  for (const b of $('theme').children) b.setAttribute('aria-pressed', b.dataset.t === t);
+  try { localStorage.setItem('ql-theme', t); } catch (e) {}
+}
+$('theme').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setTheme(b.dataset.t); });
+try { const t = localStorage.getItem('ql-theme'); if (t === 'light' || t === 'dark') setTheme(t); } catch (e) {}
+
+// ---------- start ----------
+(async () => { await s1update(); setPreset('xs'); await s2update(); })();
+})();
+
+</script>
+</body>
+</html>
