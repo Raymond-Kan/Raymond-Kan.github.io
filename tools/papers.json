@@ -652,5 +652,21 @@
    ]
   ],
   "info": "with <a href=\"https://www.hslu.ch/de-ch/hochschule-luzern/ueber-uns/personensuche/profile/?pid=4728\">Simon Broda</a>, 2026."
+ },
+ {
+  "sec": "wp",
+  "title": "On the Joint Distribution of a Quadratic and a Linear Form in Normal Random Variables",
+  "url": "papers/QuadraticLinearForms.pdf",
+  "extras": [
+   [
+    "Matlab Programs",
+    "papers/QuadraticLinearForms.zip"
+   ],
+   [
+    "Visual Demo",
+    "papers/quadlinear_explorer.html"
+   ]
+  ],
+  "info": "with <a href=\"https://liu.se/en/employee/tarbo31\">Taras Bodnar</a> and <a href=\"https://www.oru.se/english/employee/stepan_mazur\">Stepan Mazur</a>, 2026."
  }
 ]
