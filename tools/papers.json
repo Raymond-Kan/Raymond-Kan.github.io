@@ -668,5 +668,25 @@
    ]
   ],
   "info": "with <a href=\"https://liu.se/en/employee/tarbo31\">Taras Bodnar</a> and <a href=\"https://www.oru.se/english/employee/stepan_mazur\">Stepan Mazur</a>, 2026."
+ },
+ {
+  "sec": "wp",
+  "title": "A Matrix Identity for the Noncentral Wishart Distribution and a Recursion for its Moments",
+  "url": "papers/ncwrec.pdf",
+  "extras": [
+   [
+    "Supplement",
+    "papers/ncwrec_supp.pdf"
+   ],
+   [
+    "Matlab Programs",
+    "papers/ncwrec.zip"
+   ],
+   [
+    "Visual Demo",
+    "papers/ncwrec.html"
+   ]
+  ],
+  "info": "with <a href=\"https://cemmap.ac.uk/person/grant-hillier/\">Grant Hillier</a> and George Kirikos, 2026."
  }
 ]
